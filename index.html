@@ -1,0 +1,1028 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ゴルフラウンドノート</title>
+<meta name="theme-color" content="#1d5f43">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+/* レイアウト: スマホ片手用。上に今日の数字、まん中に大きな入力ボタン、下に4つのタブ。 */
+:root{
+  --bg:#f3f5ef; --surface:#fcfcfb; --ink:#14201a; --ink2:#4c5850; --muted:#868d86;
+  --line:#dde2d9; --accent:#1d5f43; --accent-ink:#ffffff; --tint:#e3efe6; --alert:#fff1d6; --alert-ink:#5c3d00;
+  --danger:#b3261e;
+  --f1:#0072b2; --f2:#e69f00; --f3:#009e73; --f4:#d55e00; --f5:#cc79a7; --f6:#56b4e9; --f7:#6a4fd0; --f8:#5f6368;
+  --pt1:none;
+  --pt2:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 2px,transparent 2px 6px);
+  --pt3:radial-gradient(rgba(255,255,255,.6) 1.3px,transparent 1.6px);
+  --pt4:repeating-linear-gradient(0deg,rgba(255,255,255,.6) 0 2px,transparent 2px 6px);
+  --pt5:repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 2px,transparent 2px 6px);
+  --pt6:repeating-linear-gradient(45deg,rgba(0,0,0,.38) 0 1.5px,transparent 1.5px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.38) 0 1.5px,transparent 1.5px 5px);
+  --pt7:repeating-linear-gradient(-45deg,rgba(255,255,255,.6) 0 2px,transparent 2px 6px);
+  --pt8:linear-gradient(45deg,rgba(255,255,255,.6) 25%,transparent 25% 75%,rgba(255,255,255,.6) 75%),linear-gradient(45deg,rgba(255,255,255,.6) 25%,transparent 25% 75%,rgba(255,255,255,.6) 75%);
+  --d1:#1c5cab; --d2:#3987e5; --d3:#86b6ef; --d4:#c3c2b7; --d5:#f0a3a3; --d6:#e34948; --d7:#a82a2a;
+  --seq:#2a78d6; --grid:#e1e0d9;
+  --num:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1310; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+    --line:#2e332f; --accent:#5fbf8f; --accent-ink:#08130d; --tint:#1d2b23; --alert:#3b2d0c; --alert-ink:#ffdf9c;
+    --danger:#ff8a80;
+    --f1:#3d9bdc; --f2:#f0b23a; --f3:#2fc29a; --f4:#e8742a; --f5:#dd8fbe; --f6:#7cc8f2; --f7:#9a86f0; --f8:#a0a4a8;
+    --d1:#9ec5f4; --d2:#5598e7; --d3:#256abf; --d4:#52514e; --d5:#b03a3a; --d6:#e66767; --d7:#f3a5a5;
+    --seq:#3987e5; --grid:#2c2c2a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1310; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+  --line:#2e332f; --accent:#5fbf8f; --accent-ink:#08130d; --tint:#1d2b23; --alert:#3b2d0c; --alert-ink:#ffdf9c;
+  --danger:#ff8a80;
+  --f1:#3d9bdc; --f2:#f0b23a; --f3:#2fc29a; --f4:#e8742a; --f5:#dd8fbe; --f6:#7cc8f2; --f7:#9a86f0; --f8:#a0a4a8;
+  --d1:#9ec5f4; --d2:#5598e7; --d3:#256abf; --d4:#52514e; --d5:#b03a3a; --d6:#e66767; --d7:#f3a5a5;
+  --seq:#3987e5; --grid:#2c2c2a; color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;padding-block:10px 96px;display:flex;flex-direction:column;gap:12px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{margin:0;font-family:var(--num);font-weight:600;font-size:26px;letter-spacing:.02em;line-height:1.1}
+.top h1 small{display:block;font-family:var(--body);font-size:12px;font-weight:400;color:var(--ink2);letter-spacing:0}
+.sync{font-size:11px;color:var(--muted);background:none;border:0;padding:4px 0;text-align:right}
+.sync.bad{color:var(--danger);text-decoration:underline}
+
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.score div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.score b{display:block;font-family:var(--num);font-size:22px;font-weight:600;line-height:1}
+.score b span{font-size:15px;margin-left:2px}
+.score i{font-style:normal;font-size:11px;color:var(--ink2)}
+
+.lbl{font-size:11px;color:var(--ink2);letter-spacing:.08em;margin:0 0 4px}
+.pair{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.pair input,.field{width:100%;min-width:0;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px}
+
+.clubs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.clubs button{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:var(--num);font-size:18px;font-weight:500;padding:0}
+.clubs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+
+.feels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.feels button{height:50px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:15px;font-weight:600;text-align:left}
+.feels button i{flex:none;width:12px;height:12px;border-radius:3px}
+.feels button[aria-pressed="true"],.dirs button[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+
+.dirs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dirs button{height:62px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:10.5px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.dirs svg{width:22px;height:24px;flex:none}
+
+.act{display:flex;gap:8px;align-items:stretch}
+.act .go{flex:1;height:48px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px}
+.act .go:disabled{opacity:.4}
+.act .mic{flex:none;width:112px;height:48px;border:1px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);font-weight:700}
+.act .mic.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.heard{font-size:12px;color:var(--ink2);min-height:18px}
+.advbtn{width:100%;height:48px;border:2px solid var(--accent);border-radius:10px;background:var(--tint);color:var(--accent);font-weight:700;font-size:16px}
+.advbtn.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.advbtn:disabled{opacity:.5}
+.last{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px;min-height:44px}
+.last span{min-width:0}
+.ghost{height:34px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:0 12px;font-size:13px;white-space:nowrap}
+.ghost.warn{border-color:var(--danger);color:var(--danger)}
+.alert{background:var(--alert);color:var(--alert-ink);border-radius:10px;padding:8px 12px;font-weight:600}
+.idle{background:#c62828;color:#fff;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;margin-top:8px;animation:idleblink 1s steps(1,end) infinite}
+.idle[hidden]{display:none}
+.prac{flex:none;align-self:center;background:#1b7f3b;color:#fff;font-weight:700;font-size:13px;line-height:1;padding:6px 9px;border-radius:999px;white-space:nowrap}
+.prac[hidden]{display:none}
+.pbtn{width:100%;height:52px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 17px var(--body);cursor:pointer;margin:2px 0 6px}
+.pbtn.end{background:transparent;color:var(--danger);border:2px solid var(--danger);margin-top:14px}
+@keyframes idleblink{0%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.idle{animation:none}}
+.trail{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.trail i{width:14px;height:14px;border-radius:4px;background:var(--line)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h2{margin:0;font-size:15px}
+.card p{margin:0}
+.note{font-size:12px;color:var(--ink2)}
+.seg{display:flex;gap:4px;background:var(--tint);padding:3px;border-radius:9px}
+.seg button{flex:1;height:34px;border:0;border-radius:7px;background:transparent;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--surface);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+.filters{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
+
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:3px}
+.sb{display:grid;grid-template-columns:34px 1fr 36px;gap:8px;align-items:center}
+.sb b{font-family:var(--num);font-size:17px;font-weight:600}
+.sb em{font-style:normal;font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.sb .bar{display:flex;gap:2px;height:22px;min-width:0}
+.sb .bar button{border:0;padding:0;min-width:3px;border-radius:4px;height:100%}
+.sb .bar button.sel{outline:2px solid var(--ink);outline-offset:1px}
+.pick{font-size:13px;color:var(--ink2);min-height:20px}
+.hist{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:150px;border-bottom:1px solid var(--grid)}
+.hist div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:12px;font-variant-numeric:tabular-nums}
+.hist i{width:100%;max-width:34px;border-radius:4px 4px 0 0;min-height:2px}
+.histl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:10.5px;color:var(--ink2);text-align:center;line-height:1.2}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:2px;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--ink2);padding:2px 4px;white-space:nowrap}
+tbody th{text-align:left}
+td{text-align:center;padding:6px 2px;border-radius:4px;min-width:30px}
+.ins{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.ai{white-space:pre-wrap;line-height:1.7;font-size:14px}
+.btn{height:44px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:0 16px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+svg text{font-family:var(--body)}
+
+details.sess{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+details.sess summary{list-style:none;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer}
+details.sess summary::-webkit-details-marker{display:none}
+details.sess summary b{font-family:var(--num);font-size:20px;font-weight:600}
+details.sess .meta{font-size:12px;color:var(--ink2);text-align:right}
+.tag{font-size:10px;border:1px solid var(--muted);color:var(--ink2);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px}
+.shots{border-top:1px solid var(--line);padding:4px 12px 10px}
+.shot{display:grid;grid-template-columns:44px 40px 1fr 34px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:13px}
+.shot time{color:var(--muted);font-variant-numeric:tabular-nums}
+.shot b{font-family:var(--num);font-size:16px}
+.shot button{width:34px;height:30px;border:0;background:transparent;color:var(--muted);font-size:18px}
+.clist{max-height:320px;overflow-y:auto;border-top:1px solid var(--line)}
+.clist label{display:grid;grid-template-columns:22px 30px 44px 1fr;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:14px}
+.clist input{width:20px;height:20px;margin:0;accent-color:var(--danger)}
+.clist em,.clist time{font-style:normal;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.memo2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea.memo{height:76px;font:15px/1.5 var(--body);background:var(--surface)}
+.nlist{border-top:1px solid var(--line);max-height:360px;overflow-y:auto}
+.note1{display:grid;grid-template-columns:1fr 34px;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.note1 small{display:block;color:var(--muted);font-size:11px}
+.note1 small b{color:var(--accent);font-weight:700;margin-right:6px}
+.note1 span{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.note1 button{border:0;background:transparent;color:var(--muted);font-size:18px;height:34px;align-self:start}
+.note1 button.sure{color:var(--danger);font-size:12px;font-weight:700}
+.qa{border-top:1px solid var(--line);padding-top:8px}
+.qa .q{font-weight:700;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:4px}
+h3.sub{margin:4px 0 0;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.empty{text-align:center;color:var(--ink2);padding:24px 12px}
+textarea{width:100%;height:120px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:36px}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  padding:6px max(16px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.tabs div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tabs button{height:46px;border:0;border-radius:10px;background:transparent;font-size:13px;color:var(--ink2)}
+.tabs button[aria-pressed="true"]{background:var(--tint);color:var(--accent);font-weight:700}
+@media (prefers-reduced-motion:no-preference){.feels button,.dirs button,.clubs button{transition:background .12s}}
+/* 折りたたみ画面: 閉じた細い画面は1列、開いた広い画面は2列 */
+#v-rec .two{display:flex;flex-direction:column;gap:12px}
+.colA,.colB{display:contents}
+.colB .sum{order:-1}
+.sum{display:flex;flex-direction:column;gap:8px;min-width:0}
+.trend{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.trend div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 0}
+.trend i{display:block;font-style:normal;font-size:10px;color:var(--ink2)}
+.trend b,.rates b{font-family:var(--num);font-size:19px;font-weight:600}
+.rates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.rates div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 2px}
+.rates i{display:block;font-style:normal;font-size:11px;color:var(--ink2)}
+.little{width:100%;height:40px;border:1px dashed var(--muted);border-radius:10px;background:var(--surface);font-weight:600;margin-bottom:6px}
+.little[aria-pressed="true"]{background:var(--tint);border:2px solid var(--accent);color:var(--accent)}
+.tbl th,.tbl td{text-align:right;padding:5px 4px;white-space:nowrap;border-radius:0;border-bottom:1px solid var(--grid)}
+.tbl{border-spacing:0}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.gform{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gform label{font-size:11px;color:var(--ink2);min-width:0}
+.gform .wide{grid-column:1/-1}
+.thead{display:flex;align-items:center;gap:8px}
+.thead .lbl{margin:0;white-space:nowrap}
+.thead .seg{flex:1;min-width:0}
+.thead .seg button{height:32px;font-size:12px;padding:0 2px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand img{flex:none;width:80px;height:80px;border-radius:18px;display:block}
+@media (max-width:420px){.top{gap:6px}.top h1{font-size:20px;white-space:nowrap}.brand{flex:none;gap:6px}.brand img{width:68px;height:68px}.sync{min-width:0;font-size:10px;line-height:1.3}.top h1{font-size:18px}}
+@media (max-width:350px){.brand img{width:56px;height:56px}}
+.brand:has(.prac:not([hidden])) img{width:46px;height:46px;border-radius:12px}
+@media (max-width:420px){.brand:has(.prac:not([hidden])) img{width:40px;height:40px}}
+button.prac{border:0;cursor:pointer;min-height:32px}
+.stat{display:flex;flex-direction:column;align-items:flex-end;min-width:0}
+.ver{font-family:var(--num);font-size:14px;font-weight:600;color:var(--ink2);line-height:1.2;white-space:nowrap}
+.wx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wx label{font-size:11px;color:var(--ink2);min-width:0}
+.card.wideonly{display:none}
+.sb .bar span{min-width:3px;border-radius:4px;height:100%}
+#v-ana{display:flex;flex-direction:column;gap:10px}
+/* 分析の下のタブ(今日の分析・累計分析)と、良くなった・悪くなった表示(V1.04) */
+.subtabs{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);padding:6px max(16px,env(safe-area-inset-right,0px));z-index:5}
+.subtabs div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.subtabs button{height:40px;border:1px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);font-weight:700;font-size:14px}
+.subtabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.up{color:var(--accent)}.dn{color:var(--danger)}
+.chg{display:grid;grid-template-columns:1fr;gap:10px}
+.chg h3{margin:0 0 4px;font-size:14px}
+.chg ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.chg li{border-left:4px solid var(--line);padding:3px 8px;background:var(--bg);border-radius:4px;color:var(--ink)}
+.chg li.up{border-left-color:var(--accent)}.chg li.dn{border-left-color:var(--danger)}
+.chg li span{font-weight:700;white-space:nowrap}
+.cm{display:flex;flex-direction:column;gap:3px}
+.cm .ch{display:flex;justify-content:space-between;gap:4px 8px;font-size:12px;flex-wrap:wrap}
+.cm .ch em{font-style:normal;font-weight:700}
+.trk{position:relative;height:16px;background:var(--bg);border:1px solid var(--line);border-radius:5px}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:4px 0 0 4px;min-width:2px}
+.trk u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.pan{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pan>div{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pan .big{font-family:var(--num);font-size:22px;font-weight:600;line-height:1.1}
+.chip{font-size:11px;line-height:1.35}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+@media (max-width:380px){.dirs button{font-size:9.5px}.feels button{padding:0 8px;font-size:14px}.clubs button{font-size:16px}}
+@media (min-width:680px){
+  .app,.tabs div{max-width:1040px}
+  #v-rec .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .colA,.colB{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .card.wideonly{display:flex}
+  #v-ana{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  #v-ana>.filters,#v-ana>.score,#v-ana>.full,#v-ana>.empty{grid-column:1/-1}
+  .feels button{height:56px}
+  .dirs button{height:70px;font-size:12px}
+  .chg{grid-template-columns:1fr 1fr}.subtabs div{max-width:1040px}.pan{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+<style>
+/* アプローチ練習ページ(V1.03) */
+.tabs div{grid-template-columns:repeat(5,1fr);gap:2px}
+.tabs button{font-size:12px;padding:0;white-space:nowrap;letter-spacing:-.03em}
+#v-apr{display:flex;flex-direction:column;gap:12px}
+@media (min-width:680px){#v-apr{max-width:560px;margin:0 auto;width:100%}}
+.apr3,.apr2,.apr4{display:grid;gap:6px}
+.apr3{grid-template-columns:repeat(3,1fr)}
+.apr2{grid-template-columns:repeat(2,1fr)}
+.apr4{grid-template-columns:repeat(4,1fr)}
+.apr3 button,.apr2 button,.apr4 button{height:52px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:var(--num);font-size:22px;font-weight:500;padding:0}
+.apr2 button{font-family:var(--body);font-size:17px;font-weight:700}
+.apr4 button small{font-size:13px;margin-left:1px;color:inherit}
+.apr3 button[aria-pressed="true"],.apr2 button[aria-pressed="true"],.apr4 button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.res{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.res button{height:78px;border:1px solid var(--line);border-bottom:5px solid var(--c);border-radius:10px;background:var(--surface);padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.2;font-weight:600;letter-spacing:-.04em;min-width:0}
+.res button span{min-height:13px}
+.res button b{font-family:var(--num);font-size:19px;font-weight:600;letter-spacing:0}
+.res button:disabled{opacity:.4}
+.res button:active:not(:disabled){background:var(--tint)}
+.afeels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.afeels button{height:50px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;line-height:1.1;padding:0;letter-spacing:-.03em}
+.afeels button i{width:12px;height:4px;border-radius:2px;flex:none}
+.afeels button[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+</style>
+<style>
+/* ラウンドノート用の追加 */
+#v-rd,#v-co,#v-hi,#v-db,#v-se{display:flex;flex-direction:column;gap:12px}
+@media (min-width:680px){#v-rd,#v-co,#v-hi,#v-db,#v-se{max-width:560px;margin:0 auto;width:100%}}
+.field{display:block}
+select.field{padding:0 8px}
+.rhd{display:flex;align-items:center;gap:8px}
+.rtitle{flex:1;text-align:center;font-size:17px;line-height:1.25}
+.rtitle b{font-family:var(--num);font-size:26px;font-weight:600}
+.rtitle small{display:block;font-size:11px;color:var(--ink2)}
+.pill{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:11px;padding:1px 8px;font-weight:700}
+.cvs{width:100%;height:min(62vh,430px);border-radius:12px;border:1px solid var(--line);background:#9cc08f;touch-action:manipulation;display:block}
+.live{background:var(--tint);border-radius:10px;padding:8px 12px;min-height:44px;line-height:1.5}
+.live .big{font-family:var(--num);font-size:30px;font-weight:600}
+.warnTxt{color:var(--alert-ink)}
+.msg{background:var(--alert);color:var(--alert-ink);border-radius:10px;padding:8px 12px;font-weight:600;line-height:1.5}
+.row2{display:flex;gap:8px}.row2 .advbtn{flex:1}.vbtn{height:48px;flex:none}
+.cvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.cvgrid button{height:44px;border:1px solid var(--line);border-bottom:4px solid var(--c);border-radius:8px;background:var(--surface);font-size:11px;font-weight:600;padding:0;line-height:1.15}
+.cvgrid button[aria-pressed="true"]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}
+.logi{border-left:4px solid var(--accent);background:var(--bg);border-radius:4px;padding:6px 10px;font-size:13px;line-height:1.55}
+.himg{display:block;width:100%;max-width:300px;border-radius:8px;margin:6px 0;border:1px solid var(--line)}
+.hhole{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.ghost:disabled{opacity:.4}
+.pbtn:disabled{opacity:.4}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#14201a;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:20;max-width:92vw;text-align:center}
+.tbl th{font-weight:600;color:var(--ink2);font-size:11px}
+.seg button{font-size:13px}
+.top h1{font-size:22px}
+</style>
+</head><body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><img src="data:image/jpeg;base64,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" alt="ゴルフAI分析リリーさん" width="46" height="46"><h1>GOLF ROUND NOTE<small id="hdDate">ゴルフラウンド記録</small></h1><button type="button" class="prac" id="pracBadge" data-act="tab" data-k="rd" hidden>ラウンド中</button></div>
+    <div class="stat"><span class="ver" id="ver"></span><button class="sync" id="sync" data-act="gps">位置: 未取得</button></div>
+  </header>
+  <section id="v-rd"></section>
+  <section id="v-co" hidden></section>
+  <section id="v-hi" hidden></section>
+  <section id="v-db" hidden></section>
+  <section id="v-se" hidden></section>
+</div>
+<div id="toast" hidden></div>
+<nav class="tabs" aria-label="画面の切り替え"><div>
+  <button id="tab-rd" data-act="tab" data-k="rd" aria-pressed="true">ラウンド</button>
+  <button id="tab-co" data-act="tab" data-k="co" aria-pressed="false">コース</button>
+  <button id="tab-hi" data-act="tab" data-k="hi" aria-pressed="false">履歴</button>
+  <button id="tab-db" data-act="tab" data-k="db" aria-pressed="false">デバッグ</button>
+  <button id="tab-se" data-act="tab" data-k="se" aria-pressed="false">設定</button>
+</div></nav>
+<script>
+(function(){
+"use strict";
+var APP_VER="0.10",APP_DATE="2026-12-08";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pad(n){return n<10?"0"+n:""+n}
+function ymd(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function hms(t){var d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
+
+/* ---------- 保存(localStorage。使えない場合はメモリのみ) ---------- */
+var MEM={};
+var LS={
+  get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in MEM?MEM[k]:d}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){MEM[k]=v;toast("端末に保存できません(今回の画面を閉じると消えます)");return false}}
+};
+var toastT=0;
+function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},3200)}
+
+/* ---------- 地理計算 ---------- */
+var R=6371008.8,YD=1.0936133;
+function rad(d){return d*Math.PI/180}
+function dist(a,b){var p1=rad(a[0]),p2=rad(b[0]),dp=p2-p1,dl=rad(b[1]-a[1]);var h=Math.pow(Math.sin(dp/2),2)+Math.cos(p1)*Math.cos(p2)*Math.pow(Math.sin(dl/2),2);return 2*R*Math.asin(Math.sqrt(h))}
+function bearing(a,b){var p1=rad(a[0]),p2=rad(b[0]),dl=rad(b[1]-a[1]);var y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return(Math.atan2(y,x)*180/Math.PI+360)%360}
+function dest(a,brg,m){var d=m/R,b=rad(brg),p1=rad(a[0]),l1=rad(a[1]);var p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));var l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));return[p2*180/Math.PI,l2*180/Math.PI]}
+function pathLen(l){var s=0;for(var i=1;i<l.length;i++)s+=dist(l[i-1],l[i]);return s}
+function pointAlong(l,m){var s=0;for(var i=1;i<l.length;i++){var d=dist(l[i-1],l[i]);if(s+d>=m&&d>0){var f=(m-s)/d;return[l[i-1][0]+(l[i][0]-l[i-1][0])*f,l[i-1][1]+(l[i][1]-l[i-1][1])*f]}s+=d}return l[l.length-1].slice()}
+
+/* ---------- 設定・データ ---------- */
+var CFG=Object.assign({unit:"yd",voice:true,rate:1,tiles:true,hiacc:true,pos:"gps"},LS.get("grn_cfg",{}));
+var COURSES=LS.get("grn_courses",[]);
+var ROUNDS=LS.get("grn_rounds",[]);
+var CUR=LS.get("grn_cur",null);
+var GPSTESTS=LS.get("grn_gpstests",[]);
+var USERLOG=LS.get("grn_userlog",{ch:[],tr:[]});
+var UI={tab:"rd",hist:"rd",gps:null,buf:[],gpsErr:"",wid:null,sim:null,curve:"",club:"7I",open:null,tests:{stat:null,dist:{}},diag:{},coForm:null,osm:null,msg:""};
+function saveCfg(){LS.set("grn_cfg",CFG)}
+function saveCourses(){LS.set("grn_courses",COURSES)}
+function saveCur(){LS.set("grn_cur",CUR)}
+function saveRounds(){LS.set("grn_rounds",ROUNDS)}
+
+var CLUBS=["1W","3W","5W","7W","UT","4I","5I","6I","7I","8I","9I","PW","AW","SW","LW","PT"];
+var CSAY={"1W":"ドライバー","3W":"スリーウッド","5W":"ファイブウッド","7W":"セブンウッド","UT":"ユーティリティ","4I":"4番アイアン","5I":"5番アイアン","6I":"6番アイアン","7I":"7番アイアン","8I":"8番アイアン","9I":"9番アイアン","PW":"ピッチングウェッジ","AW":"アプローチウェッジ","SW":"サンドウェッジ","LW":"ロブウェッジ","PT":"パター"};
+var CURVES=[{k:"H",t:"フック",c:"var(--f4)"},{k:"h",t:"ややフック",c:"var(--f2)"},{k:"S",t:"ストレート",c:"var(--f3)"},{k:"s",t:"ややスライス",c:"var(--f6)"},{k:"X",t:"スライス",c:"var(--f1)"}];
+function curveName(k){for(var i=0;i<CURVES.length;i++)if(CURVES[i].k===k)return CURVES[i].t;return""}
+function toU(m){return CFG.unit==="m"?m:m*YD}
+function fmtD(m){return Math.round(toU(m))+(CFG.unit==="m"?"m":"yd")}
+function sayD(m){return Math.round(toU(m))+(CFG.unit==="m"?"メートル":"ヤード")}
+
+/* ---------- サンプルコース(デバッグ用。座標は仮想) ---------- */
+function sampleCourse(){
+  var c0=[32.2127,130.4081];
+  var defs=[{par:4,yd:380,b:20,bend:18,d:0},{par:3,yd:165,b:110,bend:0,d:0},{par:5,yd:510,b:200,bend:-28,d:0}];
+  var holes=defs.map(function(df,i){
+    var tee=dest(c0,90,i*320),m=df.yd/YD;
+    var mid=dest(tee,df.b,m*0.6),gr=dest(mid,df.b+df.bend,m*0.4);
+    return{no:i+1,par:df.par,yd:df.yd,tee:tee,green:gr,line:[tee,mid,gr],teeEle:30+i*2,greenEle:[34,27,22][i]};
+  });
+  return{id:"sample",name:"デバッグ用サンプルコース(仮想3H)",lat:c0[0],lon:c0[1],src:"sample",subs:[{name:"サンプル",holes:holes}]};
+}
+function ensureSample(){
+  var s=sampleCourse(),i=COURSES.findIndex(function(c){return c.id==="sample"});
+  if(i<0){COURSES.unshift(s);saveCourses()}
+}
+ensureSample();
+
+/* ---------- 標高(国土地理院) ---------- */
+var ELE={};
+function eleKey(p){return p[0].toFixed(5)+","+p[1].toFixed(5)}
+function getEle(p){
+  var k=eleKey(p);if(typeof ELE[k]==="number")return Promise.resolve(ELE[k]);
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},6000);
+  return fetch("https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon="+p[1]+"&lat="+p[0]+"&outtype=JSON",{signal:c.signal})
+    .then(function(r){return r.json()}).then(function(j){clearTimeout(t);var e=typeof j.elevation==="number"?j.elevation:null;if(e!=null)ELE[k]=e;return e})
+    .catch(function(){clearTimeout(t);return null});
+}
+function holeEle(h){
+  var a=typeof h.teeEle==="number"?Promise.resolve(h.teeEle):getEle(h.tee);
+  var b=typeof h.greenEle==="number"?Promise.resolve(h.greenEle):getEle(h.green);
+  return Promise.all([a,b]).then(function(r){if(r[0]!=null&&typeof h.teeEle!=="number")h.teeEle=r[0];if(r[1]!=null&&typeof h.greenEle!=="number")h.greenEle=r[1];return r});
+}
+function eleAt(ll,H){
+  if(CUR&&course().src==="sample"&&typeof H.teeEle==="number"){var L=dist(H.tee,H.green),f=Math.max(0,Math.min(1,dist(H.tee,ll)/L));return Promise.resolve(H.teeEle+(H.greenEle-H.teeEle)*f)}
+  return getEle(ll);
+}
+function eleWord(d){if(d>=1)return"打ち上げ"+Math.round(d)+"m";if(d<=-1)return"打ち下ろし"+Math.round(-d)+"m";return"ほぼフラット"}
+function eleSay(d){if(d>=1)return"打ち上げ約"+Math.round(d)+"メートル";if(d<=-1)return"打ち下ろし約"+Math.round(-d)+"メートル";return"ほぼフラット"}
+
+/* ---------- 位置 ---------- */
+function curPos(){
+  if(CFG.pos==="sim")return UI.sim?{ll:UI.sim.slice(),acc:3,src:"sim"}:null;
+  if(!UI.gps)return null;
+  var now=Date.now(),best=null;
+  UI.buf.forEach(function(f){if(now-f.t<6000&&(!best||f.acc<best.acc))best=f});
+  best=best||UI.gps;
+  return{ll:[best.lat,best.lon],acc:best.acc,src:"gps",t:best.t};
+}
+function startGps(){
+  if(UI.wid!=null)return;
+  if(!navigator.geolocation){UI.gpsErr="この画面は位置情報に未対応";onPos();return}
+  try{
+    UI.wid=navigator.geolocation.watchPosition(function(p){
+      UI.gps={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now(),alt:p.coords.altitude};
+      UI.buf.push(UI.gps);if(UI.buf.length>8)UI.buf.shift();UI.gpsErr="";onPos();
+    },function(e){UI.gpsErr=e.code===1?"位置情報が許可されていません":e.code===2?"位置を取得できません":"位置取得がタイムアウト";onPos()},
+    {enableHighAccuracy:CFG.hiacc,maximumAge:1000,timeout:20000});
+  }catch(e){UI.gpsErr="位置情報を開始できません";onPos()}
+}
+function stopGps(){if(UI.wid!=null&&navigator.geolocation){navigator.geolocation.clearWatch(UI.wid)}UI.wid=null}
+function onPos(){
+  var s=$("sync"),p=curPos();
+  if(CFG.pos==="sim")s.textContent="模擬位置"+(UI.sim?"":"(未指定)");
+  else if(UI.gpsErr)s.textContent=UI.gpsErr;
+  else if(UI.gps)s.textContent="GPS ±"+Math.round(UI.gps.acc)+"m";
+  else s.textContent="位置: 取得待ち";
+  s.className="sync"+((UI.gpsErr&&CFG.pos!=="sim")?" bad":"");
+  if(UI.tests.stat&&UI.tests.stat.run&&UI.gps){UI.tests.stat.s.push({lat:UI.gps.lat,lon:UI.gps.lon,acc:UI.gps.acc,t:UI.gps.t});updateStat()}
+  if(UI.tab==="rd"&&CUR)updateLive();
+  if(UI.tab==="db")updateDbLive();
+}
+var wl=null;
+function keepAwake(){try{if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&CUR)keepAwake()});
+
+/* ---------- 音声 ---------- */
+function speak(msg){
+  if(!CFG.voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+  try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(msg);u.lang="ja-JP";u.rate=CFG.rate||1;window.speechSynthesis.speak(u)}catch(e){}
+}
+function show(msg,say){UI.msg=msg;var m=$("msgBox");if(m){m.textContent=msg;m.hidden=!msg}speak(say||msg)}
+
+/* ---------- 現在のラウンド ---------- */
+function course(){for(var i=0;i<COURSES.length;i++)if(COURSES[i].id===CUR.courseId)return COURSES[i];return COURSES[0]}
+function sub(){var c=course();return c.subs[CUR.sub]||c.subs[0]}
+function holeOf(no){var hs=sub().holes;for(var i=0;i<hs.length;i++)if(hs[i].no===no)return hs[i];return hs[0]}
+function hs(no){if(!CUR.holes[no])CUR.holes[no]={shots:[],origin:null,putts:0,done:false,img:null};return CUR.holes[no]}
+function holeYd(h){return h.yd||Math.round((h.line&&h.line.length>1?pathLen(h.line):dist(h.tee,h.green))*YD)}
+function totalScore(r){var s=0,n=0;for(var k in r.holes){var h=r.holes[k];if(h.done){s+=h.shots.length+h.putts;n++}}return{score:s,n:n}}
+
+function startRound(){
+  var cid=$("selCourse").value,sb=parseInt($("selSub").value,10)||0,c=COURSES.filter(function(x){return x.id===cid})[0];
+  if(!c||!c.subs.length||!c.subs[sb].holes.length){toast("このコースにはホールが登録されていません。コース画面で登録してください");return}
+  CUR={id:"r"+Date.now(),date:ymd(),courseId:cid,courseName:c.name,sub:sb,subName:c.subs[sb].name,hole:c.subs[sb].holes[0].no,startedAt:Date.now(),holes:{},weather:""};
+  saveCur();startGps();keepAwake();renderRound();$("pracBadge").hidden=false;
+}
+function finishRound(){
+  if(!CUR)return;
+  if(!confirm("ラウンドを終了して履歴に保存します。よろしいですか？"))return;
+  CUR.endedAt=Date.now();ROUNDS.unshift(CUR);saveRounds();CUR=null;saveCur();$("pracBadge").hidden=true;
+  toast("履歴に保存しました");UI.tab="hi";UI.hist="rd";setTab("hi");
+}
+function cancelRound(){if(!confirm("このラウンドを記録せずに破棄します。よろしいですか？"))return;CUR=null;saveCur();$("pracBadge").hidden=true;renderRound()}
+
+function pickClub(c){UI.club=c;if(CUR){var S=hs(CUR.hole);if(S.origin){S.origin.club=c;saveCur()}}renderRoundParts()}
+function pickCurve(k){UI.curve=UI.curve===k?"":k;renderRoundParts()}
+
+function register(){
+  var p=curPos();if(!p){toast(CFG.pos==="sim"?"模擬位置が未指定です(地図をタップ)":"位置がまだ取れていません");return}
+  var H=holeOf(CUR.hole),S=hs(CUR.hole),ll=p.ll,club=UI.club;
+  if(S.done){toast("このホールは終了済みです。ホールを戻して取り消してください");return}
+  if(!S.origin){
+    S.origin={ll:ll,t:Date.now(),club:club,acc:p.acc,src:p.src};saveCur();
+    var tg=dist(ll,H.green);
+    show(CSAY[club]+"、地点を登録。グリーンセンターまで"+fmtD(tg),CSAY[club]+"、地点を登録しました。グリーンセンターまで"+sayD(tg));
+    updateLive();renderRoundParts();return;
+  }
+  var o=S.origin,d=dist(o.ll,ll),sh={n:S.shots.length+1,club:o.club,curve:UI.curve,from:o.ll,to:ll,dist:d,toGreen:dist(ll,H.green),t:Date.now(),src:p.src,acc:p.acc,eleFrom:null,eleTo:null};
+  S.shots.push(sh);S.origin={ll:ll,t:Date.now(),club:UI.club,acc:p.acc,src:p.src};UI.curve="";saveCur();
+  var idx=S.shots.length-1,cn=CUR.id;
+  Promise.all([eleAt(sh.from,H),eleAt(sh.to,H),holeEle(H)]).then(function(r){
+    if(!CUR||CUR.id!==cn)return;var q=hs(CUR.hole).shots[idx];if(!q)return;q.eleFrom=r[0];q.eleTo=r[1];saveCur();
+    var ge=r[2][1],extra="",sx="";
+    if(r[1]!=null&&ge!=null){var df=ge-r[1];extra=" 高低差:"+eleWord(df)+" プレー目安"+fmtD(sh.toGreen+df);sx="、"+eleSay(df)}
+    var base=sh.n+"打目 "+CSAY[sh.club]+" "+fmtD(sh.dist)+(sh.curve?"("+curveName(sh.curve)+")":"")+" グリーンセンターまで"+fmtD(sh.toGreen);
+    var sb2=sh.n+"打目、"+CSAY[sh.club]+"、"+sayD(sh.dist)+(sh.curve?"、"+curveName(sh.curve):"")+"。グリーンセンターまで"+sayD(sh.toGreen);
+    show(base+extra,sb2+sx);renderRoundParts();
+  });
+  show(sh.n+"打目 "+CSAY[sh.club]+" "+fmtD(d),sh.n+"打目、"+CSAY[sh.club]+"、"+sayD(d)+"。グリーンセンターまで"+sayD(sh.toGreen));
+  updateLive();renderRoundParts();
+}
+function undo(){
+  var S=hs(CUR.hole);
+  if(S.shots.length){var l=S.shots.pop();S.origin={ll:l.from,t:l.t,club:l.club,acc:l.acc,src:l.src};UI.curve=l.curve||"";S.done=false;toast("直前の登録を取り消しました")}
+  else if(S.origin){S.origin=null;toast("起点を取り消しました")}
+  saveCur();updateLive();renderRoundParts();
+}
+function measure(){
+  var p=curPos();if(!p){toast("位置がまだ取れていません");return}
+  var H=holeOf(CUR.hole),tg=dist(p.ll,H.green),cl=CSAY[UI.club];
+  holeEle(H).then(function(r){
+    return eleAt(p.ll,H).then(function(pe){
+      var ex="",sx="";
+      if(pe!=null&&r[1]!=null){var df=r[1]-pe;ex=" 高低差:"+eleWord(df)+" プレー目安"+fmtD(tg+df);sx="、"+eleSay(df)}
+      show(cl+"、グリーンセンターまで"+fmtD(tg)+ex,cl+"、グリーンセンターまで"+sayD(tg)+sx);
+    });
+  });
+}
+function moveHole(d){
+  var hs2=sub().holes,i=hs2.findIndex(function(h){return h.no===CUR.hole})+d;
+  if(i<0||i>=hs2.length)return;CUR.hole=hs2[i].no;saveCur();UI.curve="";UI.msg="";renderRound();
+}
+function holeOut(){
+  var S=hs(CUR.hole),H=holeOf(CUR.hole);
+  if(S.done){toast("すでにホールアウト済みです");return}
+  S.done=true;S.img=renderHoleImage(H,S);saveCur();
+  var sc=S.shots.length+S.putts,df=sc-H.par;
+  var nm=df<=-2?"イーグル":df===-1?"バーディー":df===0?"パー":df===1?"ボギー":df===2?"ダブルボギー":"+"+df;
+  show(CUR.hole+"番ホール終了 "+sc+"打("+nm+")  ショット"+S.shots.length+"+パット"+S.putts,CUR.hole+"番ホール終了。"+sc+"打、"+nm);
+  var hl=sub().holes,i=hl.findIndex(function(h){return h.no===CUR.hole});
+  if(i<hl.length-1){CUR.hole=hl[i+1].no;saveCur();setTimeout(renderRound,50)}else renderRound();
+}
+
+/* ---------- 地図(自前描画。向きはティー→グリーンが上) ---------- */
+var TILES={};
+function tileImg(z,x,y,redraw){
+  var k=z+"/"+x+"/"+y,t=TILES[k];
+  if(t)return t.ok?t.img:null;
+  var img=new Image();t=TILES[k]={img:img,ok:false};
+  img.onload=function(){t.ok=true;redraw()};img.onerror=function(){t.err=true};
+  img.src="https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/"+k+".jpg";return null;
+}
+function makeView(H,S,W,Hh,extra){
+  var pts=[H.tee,H.green].concat(H.line||[]);
+  S.shots.forEach(function(s){pts.push(s.from);pts.push(s.to)});
+  if(S.origin)pts.push(S.origin.ll);
+  if(extra)pts.push(extra);
+  var br=bearing(H.tee,H.green),b=rad(br);
+  var c0=[(H.tee[0]+H.green[0])/2,(H.tee[1]+H.green[1])/2],kx=111320*Math.cos(rad(c0[0])),ky=110540;
+  function loc(ll){var mx=(ll[1]-c0[1])*kx,my=(ll[0]-c0[0])*ky;return[mx*Math.cos(b)-my*Math.sin(b),mx*Math.sin(b)+my*Math.cos(b)]}
+  var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  pts.forEach(function(p){var l=loc(p);mnx=Math.min(mnx,l[0]);mxx=Math.max(mxx,l[0]);mny=Math.min(mny,l[1]);mxy=Math.max(mxy,l[1])});
+  mnx-=25;mxx+=25;mny-=30;mxy+=30;
+  var rx=Math.max(mxx-mnx,70),ry=Math.max(mxy-mny,90),pd=10;
+  var sc=Math.min((W-2*pd)/rx,(Hh-2*pd)/ry),cx=(mnx+mxx)/2,cy=(mny+mxy)/2;
+  var v={sc:sc,br:br};
+  v.proj=function(ll){var l=loc(ll);return[W/2+(l[0]-cx)*sc,Hh/2-(l[1]-cy)*sc]};
+  v.unproj=function(x,y){var lx=(x-W/2)/sc+cx,ly=-(y-Hh/2)/sc+cy;var mx=lx*Math.cos(b)+ly*Math.sin(b),my=-lx*Math.sin(b)+ly*Math.cos(b);return[c0[0]+my/ky,c0[1]+mx/kx]};
+  v.c0=c0;return v;
+}
+function lonX(lon,z){return(lon+180)/360*Math.pow(2,z)}
+function latY(lat,z){var r=rad(lat);return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)}
+function xLon(x,z){return x/Math.pow(2,z)*360-180}
+function yLat(y,z){var n=Math.PI-2*Math.PI*y/Math.pow(2,z);return 180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n)))}
+function drawMap(ctx,W,Hh,H,S,o){
+  o=o||{};var dpr=o.dpr||1,v=makeView(H,S,W,Hh,o.pos&&o.pos.ll);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
+  ctx.fillStyle="#9cc08f";ctx.fillRect(0,0,W,Hh);
+  if(o.tiles){
+    var mpp=1/v.sc,z=Math.round(Math.log(156543.03392*Math.cos(rad(v.c0[0]))/mpp)/Math.LN2);z=Math.max(15,Math.min(18,z));
+    var cs=[v.unproj(0,0),v.unproj(W,0),v.unproj(0,Hh),v.unproj(W,Hh)];
+    var la=cs.map(function(c){return c[0]}),lo=cs.map(function(c){return c[1]});
+    var x0=Math.floor(lonX(Math.min.apply(null,lo),z)),x1=Math.floor(lonX(Math.max.apply(null,lo),z));
+    var y0=Math.floor(latY(Math.max.apply(null,la),z)),y1=Math.floor(latY(Math.min.apply(null,la),z));
+    if((x1-x0+1)*(y1-y0+1)<=60){
+      for(var tx=x0;tx<=x1;tx++)for(var ty=y0;ty<=y1;ty++){
+        var im=tileImg(z,tx,ty,o.redraw||function(){});if(!im)continue;
+        var nw=v.proj([yLat(ty,z),xLon(tx,z)]),ne=v.proj([yLat(ty,z),xLon(tx+1,z)]),sw=v.proj([yLat(ty+1,z),xLon(tx,z)]);
+        ctx.setTransform(dpr*(ne[0]-nw[0])/256,dpr*(ne[1]-nw[1])/256,dpr*(sw[0]-nw[0])/256,dpr*(sw[1]-nw[1])/256,dpr*nw[0],dpr*nw[1]);
+        ctx.drawImage(im,0,0);
+      }
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+  }
+  if(!o.tiles){ // 線図: フェアウェイ帯とグリーン
+    var ln=(H.line&&H.line.length>1?H.line:[H.tee,H.green]).map(v.proj);
+    ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#bfe0b0";ctx.lineWidth=Math.max(18,34*v.sc);
+    ctx.beginPath();ln.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.stroke();
+    var g=v.proj(H.green);ctx.fillStyle="#d8f0c8";ctx.beginPath();ctx.arc(g[0],g[1],Math.max(10,15*v.sc),0,7);ctx.fill();
+  }
+  var ln2=(H.line&&H.line.length>1?H.line:[H.tee,H.green]).map(v.proj);
+  ctx.setLineDash([5,5]);ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.5;
+  ctx.beginPath();ln2.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.stroke();ctx.setLineDash([]);
+  var g2=v.proj(H.green),gr=Math.max(9,15*v.sc);
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(g2[0],g2[1],gr,0,7);ctx.stroke();
+  ctx.fillStyle="#d32f2f";ctx.beginPath();ctx.moveTo(g2[0],g2[1]);ctx.lineTo(g2[0],g2[1]-16);ctx.lineTo(g2[0]+10,g2[1]-12);ctx.lineTo(g2[0],g2[1]-8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g2[0],g2[1]);ctx.lineTo(g2[0],g2[1]-16);ctx.stroke();
+  var t=v.proj(H.tee);ctx.fillStyle="#fff";ctx.strokeStyle="#14201a";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(t[0],t[1],8,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#14201a";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("T",t[0],t[1]);
+  // ショット
+  S.shots.forEach(function(s){
+    var a=v.proj(s.from),b=v.proj(s.to);
+    ctx.strokeStyle="#ffeb3b";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,lb=Math.round(toU(s.dist))+(CFG.unit==="m"?"m":"y")+" "+s.club;
+    ctx.font="bold 11px sans-serif";var w=ctx.measureText(lb).width+8;
+    ctx.fillStyle="rgba(0,0,0,.6)";ctx.fillRect(mx-w/2,my-8,w,16);ctx.fillStyle="#fff";ctx.fillText(lb,mx,my);
+    ctx.fillStyle="#ff7043";ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b[0],b[1],9,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="bold 11px sans-serif";ctx.fillText(String(s.n),b[0],b[1]+.5);
+  });
+  if(S.origin){var q=v.proj(S.origin.ll);ctx.strokeStyle="#ff7043";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],12,0,7);ctx.stroke()}
+  if(o.pos){
+    var pp=v.proj(o.pos.ll),ar=Math.max(6,Math.min(80,(o.pos.acc||5)*v.sc));
+    ctx.fillStyle="rgba(33,150,243,.18)";ctx.beginPath();ctx.arc(pp[0],pp[1],ar,0,7);ctx.fill();
+    ctx.fillStyle=o.pos.src==="sim"?"#8e24aa":"#1976d2";ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(pp[0],pp[1],7,0,7);ctx.fill();ctx.stroke();
+  }
+  ctx.fillStyle="rgba(0,0,0,.55)";ctx.font="11px sans-serif";ctx.textAlign="left";ctx.textBaseline="top";
+  ctx.fillText(H.no+"H Par"+H.par+" "+(CFG.unit==="m"?Math.round(holeYd(H)/YD)+"m":holeYd(H)+"yd"),6,5);
+  v.last=true;return v;
+}
+function renderHoleImage(H,S){
+  var c=document.createElement("canvas");c.width=540;c.height=720;
+  var ctx=c.getContext("2d");drawMap(ctx,540,720,H,S,{tiles:false,dpr:1});
+  try{return c.toDataURL("image/png")}catch(e){return null}
+}
+var MAPV=null;
+function redrawMap(){
+  var cv=$("cvs");if(!cv||!CUR)return;
+  var W=cv.clientWidth,Hh=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(Hh*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr)}
+  MAPV=drawMap(cv.getContext("2d"),W,Hh,holeOf(CUR.hole),hs(CUR.hole),{tiles:CFG.tiles,dpr:dpr,pos:curPos(),redraw:redrawMap});
+}
+
+/* ---------- ラウンド画面 ---------- */
+function courseOptions(sel){return COURSES.map(function(c){return'<option value="'+esc(c.id)+'"'+(c.id===sel?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")}
+function subOptions(cid){var c=COURSES.filter(function(x){return x.id===cid})[0]||COURSES[0];return c.subs.map(function(s,i){return'<option value="'+i+'">'+esc(s.name)+' ('+s.holes.length+'H)</option>'}).join("")}
+function renderRound(){
+  var el=$("v-rd");
+  if(!CUR){
+    var last=LS.get("grn_lastcourse",COURSES[0].id);
+    el.innerHTML='<div class="card"><h2>ラウンドを始める</h2>'
+      +'<div><p class="lbl">ゴルフ場</p><select id="selCourse" class="field" data-act="selc">'+courseOptions(last)+'</select></div>'
+      +'<div><p class="lbl">コース(27H以上はここで選ぶ)</p><select id="selSub" class="field">'+subOptions(last)+'</select></div>'
+      +'<button class="pbtn" data-act="start">ラウンド開始</button>'
+      +'<p class="note">開始するとGPSが動きます(許可の確認が出ます)。画面は点灯したままにします。ゴルフ場が無いときは「コース」画面で追加。自宅で試すときは「デバッグ」画面で模擬位置にしてください。</p></div>';
+    return;
+  }
+  var H=holeOf(CUR.hole),S=hs(CUR.hole),hl=sub().holes,i=hl.findIndex(function(h){return h.no===CUR.hole});
+  var t=totalScore(CUR);
+  el.innerHTML='<div class="card"><div class="rhd"><button class="ghost" data-act="hprev"'+(i<=0?" disabled":"")+'>◀</button>'
+    +'<div class="rtitle"><b>'+H.no+'H</b> Par'+H.par+' '+(CFG.unit==="m"?Math.round(holeYd(H)/YD)+"m":holeYd(H)+"yd")+(S.done?' <span class="pill">終了</span>':"")+'<small>'+esc(CUR.courseName)+' / '+esc(CUR.subName)+(t.n?' ・通算'+t.score+'打('+t.n+'H)':'')+'</small></div>'
+    +'<button class="ghost" data-act="hnext"'+(i>=hl.length-1?" disabled":"")+'>▶</button></div>'
+    +'<p class="note" id="eleTxt">高低差: 取得中…</p>'
+    +'<canvas id="cvs" class="cvs" data-act="cvs"></canvas>'
+    +'<div id="liveBox" class="live"></div><div id="msgBox" class="msg"'+(UI.msg?"":" hidden")+'>'+esc(UI.msg)+'</div>'
+    +'<div class="row2"><button class="advbtn" data-act="measure">距離測定</button><button class="ghost vbtn" data-act="voice" aria-pressed="'+CFG.voice+'">'+(CFG.voice?"🔊 音声あり":"🔇 音声なし")+'</button></div></div>'
+    +'<div id="parts"></div>'
+    +'<div class="row"><button class="ghost" data-act="finish">ラウンド終了(保存)</button><button class="ghost warn" data-act="cancel">破棄</button></div>';
+  renderRoundParts();updateLive();redrawMap();
+  holeEle(H).then(function(r){var e=$("eleTxt");if(!e||!CUR||holeOf(CUR.hole)!==H)return;saveCourses();
+    if(r[0]!=null&&r[1]!=null){var d=r[1]-r[0];e.textContent="高低差: ティー→グリーン "+eleWord(d)+"(ティー標高"+Math.round(r[0])+"m / グリーン"+Math.round(r[1])+"m)"}
+    else e.textContent="高低差: 標高データを取得できません(通信または公開ページの制限)"});
+}
+function renderRoundParts(){
+  var el=$("parts");if(!el||!CUR)return;
+  var S=hs(CUR.hole),nxt=S.shots.length+1;
+  var h='<div class="card"><p class="lbl">番手(いま打つクラブ。打つ前に選び、球のところで登録を押す)</p><div class="clubs">'
+    +CLUBS.map(function(c){return'<button data-act="club" data-k="'+c+'" aria-pressed="'+(UI.club===c)+'">'+c+'</button>'}).join("")+'</div>'
+    +'<p class="lbl">弾道(任意)</p><div class="cvgrid">'
+    +CURVES.map(function(c){return'<button data-act="curve" data-k="'+c.k+'" aria-pressed="'+(UI.curve===c.k)+'" style="--c:'+c.c+'">'+c.t+'</button>'}).join("")+'</div>'
+    +'<button class="pbtn" data-act="reg" id="regBtn"'+(S.done?" disabled":"")+'>'+(S.origin?'到達地点を登録('+nxt+'打目・'+(S.origin.club||UI.club)+')':'ティー地点を登録(1打目の起点)')+'</button>'
+    +'<div class="row"><button class="ghost" data-act="undo">取り消し</button><button class="ghost" data-act="putt">パット＋1(現在'+S.putts+')</button><button class="ghost" data-act="puttm">−1</button><button class="ghost" data-act="hout"'+(S.done?" disabled":"")+'>ホールアウト</button></div></div>';
+  if(S.shots.length){
+    h+='<div class="card"><h2>'+CUR.hole+'Hの記録</h2><table class="tbl"><thead><tr><th>打</th><th>番手</th><th>飛距離</th><th>残り</th><th>弾道</th></tr></thead><tbody>'
+      +S.shots.map(function(s){return'<tr><td>'+s.n+'</td><td>'+s.club+'</td><td>'+fmtD(s.dist)+'</td><td>'+fmtD(s.toGreen)+'</td><td>'+esc(curveName(s.curve))+'</td></tr>'}).join("")
+      +'</tbody></table></div>';
+  }
+  el.innerHTML=h;
+}
+function updateLive(){
+  var b=$("liveBox");if(!b||!CUR)return;
+  var p=curPos(),H=holeOf(CUR.hole),S=hs(CUR.hole),tx;
+  if(!p){tx='<span class="warnTxt">'+(CFG.pos==="sim"?"模擬位置が未指定です。地図をタップして現在地を決めてください。":(UI.gpsErr||"GPSの位置を取得中…(空が見える場所で待ちます)"))+'</span>'}
+  else{
+    var tg=dist(p.ll,H.green);
+    tx='グリーンセンターまで <b class="big">'+fmtD(tg)+'</b> <span class="note">位置精度 ±'+Math.round(p.acc)+'m'+(p.src==="sim"?"(模擬)":"")+'</span>';
+    if(S.origin)tx+='<br><span class="note">起点から '+fmtD(dist(S.origin.ll,p.ll))+'(打った球の飛距離はここ)</span>';
+    if(typeof H.teeEle==="number"&&typeof H.greenEle==="number"){var pe=ELE[eleKey(p.ll)];}
+  }
+  b.innerHTML=tx;redrawMap();
+}
+
+/* ---------- コース画面 ---------- */
+function parseLL(s){var m=String(s||"").match(/(-?\d+(?:\.\d+)?)\s*[,，\s]\s*(-?\d+(?:\.\d+)?)/);if(!m)return null;var a=parseFloat(m[1]),b=parseFloat(m[2]);if(Math.abs(a)>90||Math.abs(b)>180)return null;return[a,b]}
+function llTxt(p){return p?p[0].toFixed(6)+", "+p[1].toFixed(6):""}
+function renderCourses(){
+  var el=$("v-co"),f=UI.coForm;
+  if(f&&f.edit!=null){
+    var c=COURSES.filter(function(x){return x.id===f.edit})[0];if(!c){UI.coForm=null;return renderCourses()}
+    var h='<div class="card"><h2>'+esc(c.name)+'</h2><div><p class="lbl">ゴルフ場名</p><input class="field" id="cName" value="'+esc(c.name)+'"></div>'
+      +'<div class="row"><button class="ghost" data-act="cname">名前を保存</button><button class="ghost" data-act="coback">一覧へ戻る</button></div></div>';
+    c.subs.forEach(function(sb,si){
+      h+='<div class="card"><div class="row"><input class="field" style="flex:1" data-sn="'+si+'" value="'+esc(sb.name)+'"><button class="ghost" data-act="subname" data-k="'+si+'">名前変更</button><button class="ghost warn" data-act="subdel" data-k="'+si+'">削除</button></div>'
+        +'<table class="tbl"><thead><tr><th>H</th><th>Par</th><th>距離yd</th><th>ティー</th><th>グリーン中心</th><th></th></tr></thead><tbody>'
+        +sb.holes.map(function(hh,hi){return'<tr><td>'+hh.no+'</td><td>'+hh.par+'</td><td>'+holeYd(hh)+'</td><td>'+(hh.tee?"○":"×")+'</td><td>'+(hh.green?"○":"×")+'</td><td><button class="ghost" data-act="hedit" data-s="'+si+'" data-h="'+hi+'">編集</button></td></tr>'}).join("")
+        +'</tbody></table><button class="ghost" data-act="hadd" data-k="'+si+'">ホールを追加</button></div>';
+    });
+    h+='<div class="row"><button class="ghost" data-act="subadd">コース(東・西など)を追加</button></div>';
+    if(f.he){
+      var hh=c.subs[f.he.s].holes[f.he.h];
+      h+='<div class="card"><h2>'+esc(c.subs[f.he.s].name)+' '+hh.no+'H を編集</h2>'
+        +'<div class="pair"><div><p class="lbl">Par</p><input class="field" id="hPar" type="number" value="'+hh.par+'"></div><div><p class="lbl">距離(ヤード)</p><input class="field" id="hYd" type="number" value="'+(hh.yd||"")+'"></div></div>'
+        +'<div><p class="lbl">ティー(緯度,経度。Googleマップで長押し→座標をコピー)</p><input class="field" id="hTee" value="'+esc(llTxt(hh.tee))+'"></div>'
+        +'<div class="row"><button class="ghost" data-act="hsetpos" data-k="hTee">現在位置を入れる</button></div>'
+        +'<div><p class="lbl">グリーン中心(緯度,経度)</p><input class="field" id="hGr" value="'+esc(llTxt(hh.green))+'"></div>'
+        +'<div class="row"><button class="ghost" data-act="hsetpos" data-k="hGr">現在位置を入れる</button></div>'
+        +'<div class="row"><button class="pbtn" style="flex:1" data-act="hsave">保存</button><button class="ghost warn" data-act="hdel">このホールを削除</button></div></div>';
+    }
+    h+='<div class="card"><h2>OpenStreetMapからホールを取り込む</h2><p class="note">ティー・グリーンの線が地図データに描かれているコースだけ取り込めます。取り込むと、このゴルフ場のコースを置き換えます。</p>'
+      +'<button class="ghost" data-act="osmimp">この場所で取り込む</button><div id="osmRes" class="note">'+esc(UI.osm||"")+'</div></div>';
+    el.innerHTML=h;return;
+  }
+  var h2='<div class="card"><h2>ゴルフ場の一覧</h2>'+COURSES.map(function(c){
+    var n=c.subs.reduce(function(a,s){return a+s.holes.length},0);
+    return'<div class="crow"><div><b>'+esc(c.name)+'</b><br><span class="note">'+c.subs.length+'コース/'+n+'H・'+(c.src==="sample"?"デバッグ用":c.src==="osm"?"OSM取込":"手入力")+'</span></div><div class="row"><button class="ghost" data-act="coedit" data-k="'+esc(c.id)+'">編集</button><button class="ghost" data-act="coexp" data-k="'+esc(c.id)+'">書き出し</button><button class="ghost warn" data-act="codel" data-k="'+esc(c.id)+'">削除</button></div></div>';
+  }).join("")+'</div>';
+  h2+='<div class="card"><h2>ゴルフ場を追加</h2><div><p class="lbl">名前(例: ○○カントリークラブ)</p><input class="field" id="nName"></div>'
+    +'<div class="row"><button class="ghost" data-act="cosearch">地図データで場所を探す</button></div><div id="searchRes"></div>'
+    +'<div><p class="lbl">場所(緯度,経度。分かる場合)</p><input class="field" id="nLL" placeholder="32.2127, 130.4081"></div>'
+    +'<button class="pbtn" data-act="coadd">追加する</button><p class="note">追加後に「編集」でコース・ホールを登録するか、OSMから取り込みます。不足データ(Par・距離・ティーとグリーンの位置)は、ゴルフ場のHPなどで調べた値を入れます。</p></div>'
+    +'<div class="card"><h2>コースデータの読み込み</h2><textarea id="imp" class="field" style="height:80px;padding:8px" placeholder="書き出したコースのJSONを貼り付け"></textarea><button class="ghost" data-act="coimp">読み込む</button></div>';
+  el.innerHTML=h2;
+}
+function fetchJson(url,opt){
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);
+  return fetch(url,Object.assign({signal:c.signal},opt||{})).then(function(r){clearTimeout(t);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
+}
+function searchCourse(){
+  var q=$("nName").value.trim(),box=$("searchRes");if(!q){toast("名前を入れてください");return}
+  box.innerHTML='<p class="note">探しています…</p>';
+  fetchJson("https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=jp&accept-language=ja&q="+encodeURIComponent(q))
+    .then(function(a){
+      if(!a.length){box.innerHTML='<p class="note">見つかりませんでした。緯度経度を手入力してください。</p>';return}
+      box.innerHTML=a.map(function(x,i){return'<button class="ghost" style="display:block;width:100%;text-align:left;margin:4px 0;height:auto;padding:6px 10px" data-act="pickloc" data-lat="'+x.lat+'" data-lon="'+x.lon+'">'+esc((x.display_name||"").slice(0,70))+'</button>'}).join("");
+    }).catch(function(e){box.innerHTML='<p class="note warnTxt">検索できません('+esc(e.message)+')。公開ページの通信制限の可能性があります。緯度経度を手入力してください。</p>'});
+}
+function osmImport(c){
+  UI.osm="取り込み中…";var r=$("osmRes");if(r)r.textContent=UI.osm;
+  var q='[out:json][timeout:25];way["golf"="hole"](around:2500,'+c.lat+','+c.lon+');out geom tags;';
+  fetchJson("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)})
+    .then(function(j){
+      var ws=(j.elements||[]).filter(function(w){return w.geometry&&w.geometry.length>=2&&w.tags&&w.tags.ref});
+      if(!ws.length){UI.osm="このあたりに、ホールの線が描かれたデータがありません。手入力で登録してください。";renderCourses();return}
+      var byRef={};ws.sort(function(a,b){return a.id-b.id}).forEach(function(w){var n=parseInt(w.tags.ref,10);if(!n)return;(byRef[n]=byRef[n]||[]).push(w)});
+      var subs=[];
+      Object.keys(byRef).map(Number).sort(function(a,b){return a-b}).forEach(function(n){
+        byRef[n].forEach(function(w,k){
+          var g=w.geometry.map(function(p){return[p.lat,p.lon]});
+          var hole={no:n,par:parseInt(w.tags.par,10)||4,tee:g[0],green:g[g.length-1],line:g,yd:Math.round(pathLen(g)*YD)};
+          subs[k]=subs[k]||{name:"OSM-"+(k+1),holes:[]};subs[k].holes.push(hole);
+        });
+      });
+      c.subs=subs;c.src="osm";saveCourses();
+      UI.osm=subs.length+"コース/"+ws.length+"ホールを取り込みました。Parと距離・グリーン中心は必ずHPなどで確認してください。";renderCourses();
+    }).catch(function(e){UI.osm="取り込めません("+e.message+")。公開ページの通信制限の可能性があります。";renderCourses()});
+}
+
+/* ---------- デバッグ画面 ---------- */
+function diagList(){
+  return[
+    ["https(安全な接続)",window.isSecureContext?"OK":"NG"],
+    ["位置情報の機能",navigator.geolocation?"OK":"NG"],
+    ["画面の埋め込み表示",window.top!==window.self?"埋め込み(位置情報が許可されないことがある)":"単独表示"],
+    ["画面を点灯したままにする",navigator.wakeLock?"OK":"NG"],
+    ["音声読み上げ",window.speechSynthesis?"OK":"NG"],
+    ["端末への保存",(function(){try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return"OK"}catch(e){return"NG(今回のみ)"}})()]
+  ];
+}
+function renderDebug(){
+  var el=$("v-db"),d=UI.diag;
+  var h='<div class="card"><h2>位置のもと</h2><div class="seg"><button data-act="posmode" data-k="gps" aria-pressed="'+(CFG.pos==="gps")+'">実GPS</button><button data-act="posmode" data-k="sim" aria-pressed="'+(CFG.pos==="sim")+'">模擬位置</button></div>'
+    +'<p class="note">模擬位置: ラウンド画面の地図をタップすると、そこが現在地になります。自宅でGPS以外の全機能を試せます。</p>'
+    +'<div id="dbLive" class="note"></div><div class="row"><button class="ghost" data-act="simtee">ティーへ</button><button class="ghost" data-act="simgr">グリーンへ</button><button class="ghost" data-act="simadv" data-k="100">線上を+100yd</button><button class="ghost" data-act="simadv" data-k="50">+50yd</button><button class="ghost" data-act="simjit">±5mずらす</button></div></div>';
+  h+='<div class="card"><h2>GPS精度の検証(ゴルフ場以外で)</h2>'
+    +'<p class="lbl">① 静止テスト(30秒、動かさずに置く)</p><div class="row"><button class="ghost" data-act="statgo">開始</button><span id="statTxt" class="note">'+(UI.tests.stat?statText():"未実施")+'</span></div>'
+    +'<p class="lbl">② 距離テスト(既知の距離を歩く)</p>'
+    +'<div class="row"><button class="ghost" data-act="dista">始点を登録</button><button class="ghost" data-act="distb">終点を登録</button><input id="knownD" class="field" style="width:110px" type="number" placeholder="実際のm" value="'+esc(UI.tests.dist.known||"")+'"></div>'
+    +'<div id="distTxt" class="note">'+distText()+'</div>'
+    +'<button class="ghost" data-act="testsave">結果を保存</button>'
+    +(GPSTESTS.length?'<table class="tbl"><thead><tr><th>日時</th><th>種別</th><th>結果</th></tr></thead><tbody>'+GPSTESTS.slice(0,8).map(function(t){return'<tr><td>'+esc(t.at)+'</td><td>'+esc(t.kind)+'</td><td style="text-align:left;white-space:normal">'+esc(t.text)+'</td></tr>'}).join("")+'</tbody></table><button class="ghost" data-act="testcsv">検証結果をCSVで保存</button>':"")+'</div>';
+  h+='<div class="card"><h2>自己診断(この画面で何が使えるか)</h2><table class="tbl"><tbody>'+diagList().map(function(r){return'<tr><td>'+r[0]+'</td><td style="text-align:left">'+esc(r[1])+'</td></tr>'}).join("")
+    +['gsi_tile:地図タイル(国土地理院)','gsi_ele:標高(国土地理院)','osm:地図データ(Overpass)','nom:場所検索(Nominatim)'].map(function(s){var k=s.split(":")[0];return'<tr><td>'+s.split(":")[1]+'</td><td style="text-align:left">'+esc(d[k]||"未確認")+'</td></tr>'}).join("")
+    +'</tbody></table><div class="row"><button class="ghost" data-act="diag">通信を確認する</button><button class="ghost" data-act="gpsperm">位置情報を確認する</button></div><div id="permTxt" class="note"></div></div>';
+  el.innerHTML=h;updateDbLive();
+}
+function updateDbLive(){var e=$("dbLive");if(!e)return;var p=curPos();e.textContent=p?("現在: "+llTxt(p.ll)+"  ±"+Math.round(p.acc)+"m  ("+(p.src==="sim"?"模擬":"GPS")+")"):"現在: 位置なし"}
+function statText(){
+  var t=UI.tests.stat;if(!t)return"";var s=t.s;if(t.run)return"計測中… "+s.length+"点 / "+Math.max(0,30-Math.round((Date.now()-t.t0)/1000))+"秒";
+  if(s.length<3)return"取得できた点が少ないため評価できません("+s.length+"点)";
+  var ml=s.reduce(function(a,x){return a+x.lat},0)/s.length,mo=s.reduce(function(a,x){return a+x.lon},0)/s.length;
+  var r=s.map(function(x){return dist([ml,mo],[x.lat,x.lon])}).sort(function(a,b){return a-b}),rms=Math.sqrt(r.reduce(function(a,x){return a+x*x},0)/r.length);
+  var acc=s.map(function(x){return x.acc}).sort(function(a,b){return a-b});
+  t.res="点数"+s.length+" ばらつき(RMS)"+rms.toFixed(1)+"m 95%範囲"+r[Math.floor(r.length*0.95)].toFixed(1)+"m 最大"+r[r.length-1].toFixed(1)+"m 端末の申告精度(中央値)±"+acc[Math.floor(acc.length/2)].toFixed(0)+"m";
+  return t.res;
+}
+function updateStat(){var e=$("statTxt");if(e)e.textContent=statText();var t=UI.tests.stat;if(t&&t.run&&Date.now()-t.t0>=30000){t.run=false;if(e)e.textContent=statText()}}
+function distText(){
+  var d=UI.tests.dist,o=[];
+  if(d.a)o.push("始点 ±"+Math.round(d.a.acc)+"m");if(d.b)o.push("終点 ±"+Math.round(d.b.acc)+"m");
+  if(d.a&&d.b){var m=dist([d.a.lat,d.a.lon],[d.b.lat,d.b.lon]);o.push("アプリの距離 "+m.toFixed(1)+"m");
+    var k=parseFloat(d.known);if(k>0){var e=m-k;o.push("実際 "+k+"m との差 "+(e>=0?"+":"")+e.toFixed(1)+"m ("+(e/k*100).toFixed(1)+"%)");d.res=o.join(" / ")}}
+  return o.join(" / ")||"始点→歩く→終点の順に押します";
+}
+
+/* ---------- 履歴画面 ---------- */
+var CH=[
+ {no:"CH-001",ver:"v0.10",date:"2026-12-08",text:"第1段階を新規作成(練習ノートとは別アプリ)。コースDB(手入力・OSM取込・サンプル)、ティー→グリーンが上になる回転地図、ティー/到達地点の登録と飛距離・番手・弾道、グリーンセンターまでの距離、高低差(国土地理院の標高)、音声案内(番手を先に言う)、距離測定、模擬位置(デバッグ)、GPS精度検証、CSV/ZIP保存、変更管理履歴・トラブル履歴。キャラクター(リリーさん)と配色・タブ構成は練習ノート(v1.20)から流用。",check:"CHECKED"},
+ {no:"引継ぎ",ver:"",date:"2026-12-08",text:"次の段階: ②グリーン機能(カップ位置補正・傾きでライン読み)、アメダス天候、Notion転送(後日でよい)、ホール完了後の集計画面。未実装: 写真での距離(⑨)・写真でのカップ位置合わせ(⑦自動)。ゴルフ場のHPからのPar・距離・座標集めは、行くゴルフ場の名前を聞いてから。",check:""}
+];
+var TR=[
+ {no:"TR-001",date:"2026-12-08",ver:"v0.10",text:"Claudeのページ内では、マイクの音そのものとカメラが使えない(練習ノート側 TR-001 と同じ)。",fix:"声は読み上げのみ。声での操作と、写真・カメラを使う機能は第1段階に入れていない。",st:"既知の制約"},
+ {no:"TR-003",date:"2026-12-08",ver:"v0.10",text:"Claudeの公開ページでは、国土地理院の地図タイル・標高、OSM(Overpass・Nominatim)への通信と外部画像が、仕様でブロックされる(公開ページの案内に記載)。",fix:"地図・標高・OSM取込・場所検索を使うには、httpsの別置き場所が必要(外部公開になるので、事前にユーザーへ確認)。公開ページ上では、線図の地図と手入力の座標で動く。",st:"制約確定"},
+ {no:"TR-002",date:"2026-12-08",ver:"v0.10",text:"Claudeの公開ページでは、位置情報(GPS)・端末のダウンロード・音声の一部が使えない(仕様)。さらにパソコンのフォルダーから開くfile://でも、Android Chromeは位置情報を許可しない。実機でGPSを使うにはhttpsの別置き場所が必要。",fix:"GPSで使う版は、httpsの置き場所(例: GitHub Pages、Cloudflare Pages)に置く。公開ページ上では「デバッグ→模擬位置」で、GPS以外の全機能を試す。",st:"制約確定"},
+ {no:"TR-004",date:"2026-12-08",ver:"v0.10",text:"作業中、パソコン側のシェルから24フォルダーが開けず、ファイルの読み書きは専用の転送機能で行った。",fix:"フォルダーごと開くのではなく、ファイル単位で取り込み・書き戻しをする。25フォルダーも同様。",st:"回避済み"}
+];
+var CHECKED_TEXT="パソコン上の仮想スマホ画面(幅412)で、模擬位置のラウンドを通して確認(ティー登録→到達登録の飛距離・番手・弾道→距離測定→高低差→パット→ホールアウト→履歴→ZIP/CSV保存、ZIPの中身)。実機のGPS・音声・標高・地図タイル・OSM取込・場所検索は未確認(コードは書いたが動かしていない)。";
+function renderHistory(){
+  var el=$("v-hi"),h='<div class="seg"><button data-act="hist" data-k="rd" aria-pressed="'+(UI.hist==="rd")+'">ラウンド</button><button data-act="hist" data-k="ch" aria-pressed="'+(UI.hist==="ch")+'">変更管理</button><button data-act="hist" data-k="tr" aria-pressed="'+(UI.hist==="tr")+'">トラブル</button></div>';
+  if(UI.hist==="rd"){
+    if(!ROUNDS.length)h+='<div class="card"><p class="note">ラウンドの記録はまだありません。</p></div>';
+    ROUNDS.forEach(function(r){
+      var t=totalScore(r),open=UI.open===r.id;
+      h+='<div class="card"><div class="crow"><div><b>'+esc(r.date)+' '+esc(r.courseName)+'</b><br><span class="note">'+esc(r.subName)+' / '+t.n+'H '+t.score+'打</span></div><button class="ghost" data-act="ropen" data-k="'+r.id+'">'+(open?"閉じる":"詳細")+'</button></div>';
+      if(open){
+        h+='<div class="row"><button class="ghost" data-act="rzip" data-k="'+r.id+'">ZIP(CSV+画像)</button><button class="ghost" data-act="rcsv" data-k="'+r.id+'">CSVのみ</button><button class="ghost warn" data-act="rdel" data-k="'+r.id+'">削除</button></div>';
+        Object.keys(r.holes).map(Number).sort(function(a,b){return a-b}).forEach(function(n){
+          var S=r.holes[n];if(!S.shots.length&&!S.putts&&!S.done)return;
+          h+='<div class="hhole"><b>'+n+'H</b> '+(S.shots.length+S.putts)+'打(ショット'+S.shots.length+'+パット'+S.putts+')'
+            +(S.img?'<img class="himg" src="'+S.img+'" alt="'+n+'Hの記録図">':"")
+            +'<table class="tbl"><tbody>'+S.shots.map(function(s){return'<tr><td>'+s.n+'打</td><td>'+s.club+'</td><td>'+fmtD(s.dist)+'</td><td>'+esc(curveName(s.curve))+'</td></tr>'}).join("")+'</tbody></table></div>';
+        });
+      }
+      h+='</div>';
+    });
+  }else if(UI.hist==="ch"){
+    var all=UI.chSort||CH.concat(USERLOG.ch.map(function(x,i){return{no:"CH-U"+(i+1),ver:x.ver||"",date:x.date,text:x.text,check:""}}));
+    h+='<div class="card"><h2>変更管理履歴(引継ぎ兼用)</h2><p class="note">版を上げるたびに追記します。同じ内容を25フォルダーの「03_変更履歴\\変更履歴.md」にも残します。</p>'
+      +all.map(function(c){return'<div class="logi"><b>'+esc(c.no)+'</b> '+esc(c.ver)+' '+esc(c.date)+'<br>'+esc(c.text)+(c.check?'<br><span class="note">確かめたこと: '+esc(CHECKED_TEXT)+'</span>':"")+'</div>'}).join("")
+      +'<p class="lbl">この端末に追記(任意)</p><input id="addTxt" class="field" placeholder="変更内容"><button class="ghost" data-act="addch">追記</button></div>';
+  }else{
+    var tr=TR.concat(USERLOG.tr.map(function(x,i){return{no:"TR-U"+(i+1),date:x.date,ver:"",text:x.text,fix:x.fix,st:x.st||"対応中"}}));
+    h+='<div class="card"><h2>トラブル履歴(再発防止)</h2><p class="note">起きたこと・分かった制約を「内容」と「対策」に分けて残します。25フォルダーの「04_トラブル履歴\\トラブル履歴.md」にも同じものを残します。</p>'
+      +tr.map(function(c){return'<div class="logi"><b>'+esc(c.no)+'</b> '+esc(c.date)+' '+esc(c.ver)+' <span class="pill">'+esc(c.st)+'</span><br><b>内容</b> '+esc(c.text)+'<br><b>対策</b> '+esc(c.fix)+'</div>'}).join("")
+      +'<p class="lbl">この端末に追記(任意)</p><input id="addTxt" class="field" placeholder="内容"><input id="addFix" class="field" style="margin-top:6px" placeholder="対策"><button class="ghost" data-act="addtr">追記</button></div>';
+  }
+  el.innerHTML=h;
+}
+
+/* ---------- 設定画面 ---------- */
+function renderSettings(){
+  $("v-se").innerHTML='<div class="card"><h2>表示・音声</h2>'
+    +'<p class="lbl">距離の単位</p><div class="seg"><button data-act="unit" data-k="yd" aria-pressed="'+(CFG.unit==="yd")+'">ヤード</button><button data-act="unit" data-k="m" aria-pressed="'+(CFG.unit==="m")+'">メートル</button></div>'
+    +'<p class="lbl">音声モード</p><div class="seg"><button data-act="voiceset" data-k="1" aria-pressed="'+CFG.voice+'">あり</button><button data-act="voiceset" data-k="0" aria-pressed="'+(!CFG.voice)+'">なし(文字のみ)</button></div>'
+    +'<p class="lbl">読み上げの速さ</p><div class="seg">'+[0.8,1,1.2,1.5].map(function(r){return'<button data-act="rate" data-k="'+r+'" aria-pressed="'+(CFG.rate===r)+'">'+r+'倍</button>'}).join("")+'</div>'
+    +'<p class="lbl">地図の背景(航空写真)</p><div class="seg"><button data-act="tiles" data-k="1" aria-pressed="'+CFG.tiles+'">表示</button><button data-act="tiles" data-k="0" aria-pressed="'+(!CFG.tiles)+'">線図のみ</button></div>'
+    +'<p class="lbl">GPSの精度</p><div class="seg"><button data-act="hiacc" data-k="1" aria-pressed="'+CFG.hiacc+'">高精度(電池を使う)</button><button data-act="hiacc" data-k="0" aria-pressed="'+(!CFG.hiacc)+'">省電力</button></div>'
+    +'<button class="ghost" data-act="vtest">音声テスト</button></div>'
+    +'<div class="card"><h2>データ</h2><div class="row"><button class="ghost" data-act="expall">全データを書き出し(JSON)</button></div>'
+    +'<textarea id="impAll" class="field" style="height:70px;padding:8px" placeholder="書き出したJSONを貼り付けて復元"></textarea><button class="ghost" data-act="impall">復元</button>'
+    +'<p class="note">Notionへの転送は後日(第3段階)。それまでは、履歴のZIPをGoogleドライブに置いてください。</p>'
+    +'<p class="note">ゴルフラウンドノート V'+APP_VER+'('+APP_DATE+')</p></div>';
+}
+
+/* ---------- CSV / ZIP ---------- */
+function csvCell(v){v=v==null?"":String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function roundCsv(r){
+  var hd=["date","course","subcourse","hole","par","shot_no","club","curve","dist_yd","dist_m","to_green_yd","from_lat","from_lon","to_lat","to_lon","elev_from_m","elev_to_m","time","source","gps_acc_m"];
+  var rows=[hd.join(",")],sb=(COURSES.filter(function(c){return c.id===r.courseId})[0]||{subs:[]}).subs[r.sub];
+  Object.keys(r.holes).map(Number).sort(function(a,b){return a-b}).forEach(function(n){
+    var H=sb?sb.holes.filter(function(h){return h.no===n})[0]:null;
+    r.holes[n].shots.forEach(function(s){rows.push([r.date,r.courseName,r.subName,n,H?H.par:"",s.n,s.club,curveName(s.curve),(s.dist*YD).toFixed(1),s.dist.toFixed(1),(s.toGreen*YD).toFixed(1),s.from[0].toFixed(6),s.from[1].toFixed(6),s.to[0].toFixed(6),s.to[1].toFixed(6),s.eleFrom==null?"":s.eleFrom,s.eleTo==null?"":s.eleTo,hms(s.t),s.src,Math.round(s.acc||0)].map(csvCell).join(","))});
+  });
+  return"﻿"+rows.join("\r\n");
+}
+function holesCsv(r){
+  var rows=["date,course,subcourse,hole,shots,putts,score,done"];
+  Object.keys(r.holes).map(Number).sort(function(a,b){return a-b}).forEach(function(n){var S=r.holes[n];rows.push([r.date,r.courseName,r.subName,n,S.shots.length,S.putts,S.shots.length+S.putts,S.done?1:0].map(csvCell).join(","))});
+  return"﻿"+rows.join("\r\n");
+}
+function crc32(u8){if(!crc32.t){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}crc32.t=t}var c2=-1;for(var i=0;i<u8.length;i++)c2=crc32.t[(c2^u8[i])&255]^(c2>>>8);return(c2^-1)>>>0}
+function zipBuild(files){
+  var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    var lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,f.data);
+    var ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz;
+  });
+  var cdSize=0;cd.forEach(function(p){cdSize+=p.length});
+  var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:"application/zip"});
+}
+function dataUrlBytes(u){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function dl(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);toast("保存しました: "+name)}
+function safeName(s){return String(s).replace(/[^0-9A-Za-z぀-ヿ一-鿿 _.-]/g,"")}
+function exportZip(r){
+  var enc=new TextEncoder(),nm=safeName(r.date+" "+r.courseName),files=[
+    {name:"shots.csv",data:enc.encode(roundCsv(r))},{name:"holes.csv",data:enc.encode(holesCsv(r))},
+    {name:"round.json",data:enc.encode(JSON.stringify(r))}];
+  Object.keys(r.holes).forEach(function(n){var S=r.holes[n];if(S.img)files.push({name:"hole_"+pad(+n)+".png",data:dataUrlBytes(S.img)})});
+  dl(nm+".zip",zipBuild(files));
+}
+
+/* ---------- 画面切り替えと操作 ---------- */
+function setTab(k){
+  UI.tab=k;
+  ["rd","co","hi","db","se"].forEach(function(t){$("v-"+t).hidden=t!==k;var b=$("tab-"+t);if(b)b.setAttribute("aria-pressed",t===k?"true":"false")});
+  if(k==="rd")renderRound();else if(k==="co")renderCourses();else if(k==="hi")renderHistory();else if(k==="db")renderDebug();else renderSettings();
+  window.scrollTo(0,0);
+}
+function simSet(ll){CFG.pos="sim";saveCfg();UI.sim=ll;onPos()}
+document.addEventListener("click",function(ev){
+  var cv=ev.target.closest&&ev.target.closest("#cvs");
+  if(cv&&MAPV&&CUR){
+    if(CFG.pos!=="sim"){toast("地図タップで位置を動かすには、デバッグ画面で「模擬位置」にします");return}
+    var r=cv.getBoundingClientRect();UI.sim=MAPV.unproj(ev.clientX-r.left,ev.clientY-r.top);onPos();return;
+  }
+  var b=ev.target.closest&&ev.target.closest("[data-act]");if(!b||b.disabled)return;
+  var a=b.dataset.act,k=b.dataset.k;
+  switch(a){
+    case"tab":setTab(k);break;
+    case"gps":if(CFG.pos==="gps"){stopGps();startGps();toast("位置情報をもう一度取得します")}break;
+    case"selc":break;
+    case"start":LS.set("grn_lastcourse",$("selCourse").value);startRound();break;
+    case"hprev":moveHole(-1);break;case"hnext":moveHole(1);break;
+    case"club":pickClub(k);break;case"curve":pickCurve(k);break;
+    case"reg":register();break;case"undo":undo();break;
+    case"putt":hs(CUR.hole).putts++;saveCur();renderRoundParts();break;
+    case"puttm":var S=hs(CUR.hole);if(S.putts>0){S.putts--;saveCur();renderRoundParts()}break;
+    case"hout":holeOut();break;case"measure":measure();break;
+    case"voice":CFG.voice=!CFG.voice;saveCfg();renderRound();if(CFG.voice)speak("音声あり");break;
+    case"finish":finishRound();break;case"cancel":cancelRound();break;
+    // コース
+    case"coedit":UI.coForm={edit:k};renderCourses();break;
+    case"coback":UI.coForm=null;UI.osm=null;renderCourses();break;
+    case"cname":var cc=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0];cc.name=$("cName").value.trim()||cc.name;saveCourses();toast("保存しました");renderCourses();break;
+    case"codel":if(confirm("このゴルフ場を削除します。よろしいですか？")){COURSES=COURSES.filter(function(x){return x.id!==k});if(!COURSES.length)ensureSample();saveCourses();renderCourses()}break;
+    case"coexp":var xc=COURSES.filter(function(x){return x.id===k})[0];dl(safeName(xc.name)+".course.json",new Blob([JSON.stringify(xc)],{type:"application/json"}));break;
+    case"coimp":try{var o=JSON.parse($("imp").value);if(!o.name||!o.subs)throw 0;o.id="c"+Date.now();COURSES.push(o);saveCourses();renderCourses();toast("読み込みました")}catch(e){toast("読み込めません。書き出したJSONをそのまま貼ってください")}break;
+    case"cosearch":searchCourse();break;
+    case"pickloc":$("nLL").value=(+b.dataset.lat).toFixed(6)+", "+(+b.dataset.lon).toFixed(6);$("searchRes").innerHTML="";break;
+    case"coadd":var nm=$("nName").value.trim(),ll=parseLL($("nLL").value);if(!nm){toast("名前を入れてください");break}
+      COURSES.push({id:"c"+Date.now(),name:nm,lat:ll?ll[0]:null,lon:ll?ll[1]:null,src:"manual",subs:[{name:"OUT/IN",holes:[]}]});saveCourses();UI.coForm={edit:COURSES[COURSES.length-1].id};renderCourses();break;
+    case"subname":var ec=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0];var inp=document.querySelector('[data-sn="'+k+'"]');ec.subs[k].name=inp.value.trim()||ec.subs[k].name;saveCourses();toast("保存しました");break;
+    case"subdel":var dc=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0];if(dc.subs.length>1&&confirm("このコースを削除します")){dc.subs.splice(k,1);saveCourses();renderCourses()}else if(dc.subs.length<=1)toast("最後のコースは削除できません");break;
+    case"subadd":var ac=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0];ac.subs.push({name:"コース"+(ac.subs.length+1),holes:[]});saveCourses();renderCourses();break;
+    case"hadd":var hc=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0],hh=hc.subs[k].holes;hh.push({no:hh.length+1,par:4,yd:0,tee:null,green:null,line:[]});saveCourses();UI.coForm.he={s:+k,h:hh.length-1};renderCourses();break;
+    case"hedit":UI.coForm.he={s:+b.dataset.s,h:+b.dataset.h};renderCourses();break;
+    case"hsetpos":var pp=curPos();if(!pp){toast("位置がまだ取れていません");break}$(k).value=llTxt(pp.ll);break;
+    case"hsave":var sc=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0],h3=sc.subs[UI.coForm.he.s].holes[UI.coForm.he.h];
+      var t1=parseLL($("hTee").value),g1=parseLL($("hGr").value);
+      if(!t1||!g1){toast("ティーとグリーン中心は「緯度, 経度」で入れてください");break}
+      h3.par=parseInt($("hPar").value,10)||h3.par;h3.yd=parseInt($("hYd").value,10)||0;h3.tee=t1;h3.green=g1;h3.line=[t1,g1];delete h3.teeEle;delete h3.greenEle;
+      saveCourses();UI.coForm.he=null;toast("保存しました");renderCourses();break;
+    case"hdel":var dc2=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0];dc2.subs[UI.coForm.he.s].holes.splice(UI.coForm.he.h,1);saveCourses();UI.coForm.he=null;renderCourses();break;
+    case"osmimp":var oc=COURSES.filter(function(x){return x.id===UI.coForm.edit})[0];if(oc.lat==null){var q2=parseLL(prompt("場所の緯度,経度を入れてください(例 32.2127, 130.4081)")||"");if(!q2)break;oc.lat=q2[0];oc.lon=q2[1]}osmImport(oc);break;
+    // デバッグ
+    case"posmode":CFG.pos=k;saveCfg();if(k==="gps")startGps();renderDebug();onPos();break;
+    case"simtee":case"simgr":case"simadv":case"simjit":
+      var dh=CUR?holeOf(CUR.hole):COURSES[0].subs[0].holes[0];
+      if(a==="simtee")simSet(dh.tee.slice());else if(a==="simgr")simSet(dh.green.slice());
+      else if(a==="simadv"){var base=UI.sim?dist(dh.tee,UI.sim):0;simSet(pointAlong(dh.line&&dh.line.length>1?dh.line:[dh.tee,dh.green],base+(+k)/YD))}
+      else if(UI.sim)simSet(dest(UI.sim,Math.random()*360,Math.random()*5));
+      CFG.pos="sim";saveCfg();renderDebug();break;
+    case"statgo":startGps();UI.tests.stat={run:true,s:[],t0:Date.now()};setTimeout(function(){updateStat()},31000);updateStat();break;
+    case"dista":case"distb":if(!UI.gps){startGps();toast("GPSを取得中です。少し待ってからもう一度");break}UI.tests.dist[a==="dista"?"a":"b"]={lat:UI.gps.lat,lon:UI.gps.lon,acc:UI.gps.acc};UI.tests.dist.known=$("knownD").value;$("distTxt").textContent=distText();break;
+    case"testsave":UI.tests.dist.known=$("knownD").value;distText();
+      var add=[];if(UI.tests.stat&&UI.tests.stat.res)add.push({at:ymd()+" "+hms(Date.now()),kind:"静止30秒",text:UI.tests.stat.res});
+      if(UI.tests.dist.res)add.push({at:ymd()+" "+hms(Date.now()),kind:"距離",text:UI.tests.dist.res});
+      if(!add.length){toast("保存できる結果がまだありません");break}GPSTESTS=add.concat(GPSTESTS);LS.set("grn_gpstests",GPSTESTS);renderDebug();break;
+    case"testcsv":dl("gps_test_"+ymd()+".csv",new Blob(["﻿at,kind,text\r\n"+GPSTESTS.map(function(t){return[t.at,t.kind,t.text].map(csvCell).join(",")}).join("\r\n")],{type:"text/csv"}));break;
+    case"diag":runDiag();break;
+    case"gpsperm":try{navigator.permissions.query({name:"geolocation"}).then(function(r){$("permTxt").textContent="位置情報の許可: "+r.state+"(granted=許可済み / prompt=未確認 / denied=拒否)"}).catch(function(){$("permTxt").textContent="許可の状態を調べられません"})}catch(e){$("permTxt").textContent="許可の状態を調べられません"}startGps();break;
+    // 履歴
+    case"hist":UI.hist=k;renderHistory();break;
+    case"ropen":UI.open=UI.open===k?null:k;renderHistory();break;
+    case"rzip":exportZip(ROUNDS.filter(function(r){return r.id===k})[0]);break;
+    case"rcsv":var rr=ROUNDS.filter(function(r){return r.id===k})[0];dl(safeName(rr.date+" "+rr.courseName)+"_shots.csv",new Blob([roundCsv(rr)],{type:"text/csv"}));break;
+    case"rdel":if(confirm("このラウンドの記録を削除します。よろしいですか？")){ROUNDS=ROUNDS.filter(function(r){return r.id!==k});saveRounds();renderHistory()}break;
+    case"addch":var v1=$("addTxt").value.trim();if(v1){USERLOG.ch.push({date:ymd(),text:v1,ver:"v"+APP_VER});LS.set("grn_userlog",USERLOG);renderHistory()}break;
+    case"addtr":var v2=$("addTxt").value.trim(),f2=$("addFix").value.trim();if(v2){USERLOG.tr.push({date:ymd(),text:v2,fix:f2||"(未記入)"});LS.set("grn_userlog",USERLOG);renderHistory()}break;
+    // 設定
+    case"unit":CFG.unit=k;saveCfg();renderSettings();break;
+    case"voiceset":CFG.voice=k==="1";saveCfg();renderSettings();break;
+    case"rate":CFG.rate=parseFloat(k);saveCfg();renderSettings();break;
+    case"tiles":CFG.tiles=k==="1";saveCfg();renderSettings();break;
+    case"hiacc":CFG.hiacc=k==="1";saveCfg();stopGps();if(CUR)startGps();renderSettings();break;
+    case"vtest":speak("7番アイアン、150ヤード、グリーンセンターまで138ヤード。音声のテストです");break;
+    case"expall":dl("golf-round-note-all_"+ymd()+".json",new Blob([JSON.stringify({cfg:CFG,courses:COURSES,rounds:ROUNDS,gpstests:GPSTESTS,userlog:USERLOG})],{type:"application/json"}));break;
+    case"impall":try{var o2=JSON.parse($("impAll").value);if(o2.courses)COURSES=o2.courses;if(o2.rounds)ROUNDS=o2.rounds;if(o2.gpstests)GPSTESTS=o2.gpstests;if(o2.userlog)USERLOG=o2.userlog;saveCourses();saveRounds();LS.set("grn_gpstests",GPSTESTS);LS.set("grn_userlog",USERLOG);ensureSample();toast("復元しました")}catch(e){toast("復元できません。書き出したJSONをそのまま貼ってください")}break;
+  }
+});
+function runDiag(){
+  var d=UI.diag;d.gsi_tile="確認中…";d.gsi_ele="確認中…";d.osm="確認中…";d.nom="確認中…";renderDebug();
+  var im=new Image();im.onload=function(){d.gsi_tile="OK";renderDebug()};im.onerror=function(){d.gsi_tile="NG(読めません)";renderDebug()};im.src="https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/17/116100/52000.jpg?"+Date.now();
+  getEle([35.3606,138.7274]).then(function(e){d.gsi_ele=e!=null?"OK("+Math.round(e)+"m)":"NG(読めません)";renderDebug()});
+  fetchJson("https://overpass-api.de/api/status").then(function(){d.osm="OK";renderDebug()}).catch(function(){
+    fetch("https://overpass-api.de/api/status").then(function(r){d.osm=r.ok?"OK":"NG";renderDebug()}).catch(function(e){d.osm="NG(読めません)";renderDebug()})});
+  fetchJson("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=tokyo").then(function(){d.nom="OK";renderDebug()}).catch(function(e){d.nom="NG(読めません)";renderDebug()});
+}
+
+/* ---------- 起動 ---------- */
+$("ver").textContent="V"+APP_VER;
+window.__grn={dist:dist,bearing:bearing,dest:dest,roundCsv:roundCsv,zipBuild:zipBuild,pointAlong:pointAlong,makeView:makeView,state:function(){return{CFG:CFG,CUR:CUR,UI:UI,COURSES:COURSES,ROUNDS:ROUNDS}},setTab:setTab};
+if(CUR){$("pracBadge").hidden=false;if(CFG.pos==="gps")startGps();keepAwake()}
+window.addEventListener("resize",function(){if(UI.tab==="rd")redrawMap()});
+setTab(window.__TAB||"rd");onPos();
+})();
+
+</script>
+</body></html>
