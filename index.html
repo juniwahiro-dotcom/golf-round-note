@@ -332,7 +332,7 @@ select.field{padding:0 8px}
 <script>
 (function(){
 "use strict";
-var APP_VER="0.13",APP_DATE="2026-12-08";
+var APP_VER="0.14",APP_DATE="2026-12-08";
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function pad(n){return n<10?"0"+n:""+n}
@@ -652,12 +652,22 @@ function blankHoles(n){var a=[];for(var i=1;i<=n;i++)a.push({no:i,par:4,yd:0,tee
 function waitPos(ms){
   return new Promise(function(res){var t0=Date.now();(function chk(){var p=curPos();if(p||Date.now()-t0>ms)res(p);else setTimeout(chk,300)})()});
 }
+var OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+function overpass(q){
+  var i=0,last=null;
+  function next(){
+    if(i>=OVP.length)return Promise.reject(last||new Error("通信できません"));
+    var u=OVP[i++];
+    return fetchJson(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)}).catch(function(e){last=e;return next()});
+  }
+  return next();
+}
 function findNear(){
   startGps();UI.near={loading:true};renderRound();
   waitPos(10000).then(function(p){
   if(!p){UI.near={err:CFG.pos==="sim"?"模擬位置が未指定です。デバッグ画面で指定してください。":(UI.gpsErr||"GPSの位置を取得できませんでした。空が見える場所で、もう一度押してください。")};renderRound();return}
   var q='[out:json][timeout:25];nwr["leisure"="golf_course"](around:40000,'+p.ll[0]+','+p.ll[1]+');out center tags;';
-  fetchJson("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)})
+  overpass(q)
     .then(function(j){
       var seen={},list=[];
       (j.elements||[]).forEach(function(e){
@@ -668,7 +678,7 @@ function findNear(){
       list.sort(function(a,b){return a.d-b.d});list=list.slice(0,10);
       UI.near=list.length?{list:list}:{err:"40km以内に、地図データのゴルフ場が見つかりませんでした。「コース」画面で追加してください。"};
       if(UI.tab==="rd"&&(!CUR||UI.home))renderRound();
-    }).catch(function(e){UI.near={err:"探せません("+e.message+")。通信できる場所で、もう一度押してください。"};if(UI.tab==="rd"&&(!CUR||UI.home))renderRound()});
+    }).catch(function(e){UI.near={err:"地図データのサーバーが混み合っています("+e.message+")。3つのサーバーを試しましたが応答がありません。1〜2分おいて、もう一度押してください。"};if(UI.tab==="rd"&&(!CUR||UI.home))renderRound()});
   });
 }
 function pickNear(i){
@@ -821,7 +831,7 @@ function searchCourse(){
 }
 function osmImportCore(c){
   var q='[out:json][timeout:25];way["golf"="hole"](around:2500,'+c.lat+','+c.lon+');out geom tags;';
-  return fetchJson("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)})
+  return overpass(q)
     .then(function(j){
       var ws=(j.elements||[]).filter(function(w){return w.geometry&&w.geometry.length>=2&&w.tags&&w.tags.ref});
       if(!ws.length)return"このゴルフ場のホール地図データはありません。ラウンド中に、各ホールのティーとグリーンで「現在位置を登録」してください(次回から使えます)。";
@@ -896,6 +906,7 @@ var CH=[
  {no:"CH-002",ver:"v0.11",date:"2026-12-08",text:"ゴルフ場を選べない指摘に対応。ラウンド画面に「近くのゴルフ場を探す」(GPSまたは模擬位置から40km以内、近い順10件)を追加。選ぶとOSMのホール地図を取り込み、無い場合はラウンド中にティーとグリーンの現在位置を登録(次回から使える)。デバッグ画面に、座標を入れて模擬位置にする欄を追加。",check:"CHECKED2"},
  {no:"CH-003",ver:"v0.12",date:"2026-12-08",text:"スマホのホーム画面用アイコンと、アプリとして開く設定(manifest)を追加。アイコンはリリーさんの絵から作成(192/512と、端末が丸く切り抜く用)。Chromeの「ホーム画面に追加」でアイコン付きで入り、枠なしの全画面で開く。",check:"CHECKED3"},
  {no:"CH-004",ver:"v0.13",date:"2026-12-08",text:"ラウンド中に開始画面へ戻れない指摘に対応。右上の「ラウンド中」を押すと開始画面(ゴルフ場の選択・近くのゴルフ場)に戻る。今のラウンドは消えず、「ラウンドに戻る」で続けられる。新しく始めると、今のラウンドは履歴に保存される。あわせて、ゴルフ場を変えてもコース(東・西など)の選択肢が変わらない不具合を修正。",check:"CHECKED4"},
+ {no:"CH-005",ver:"v0.14",date:"2026-12-08",text:"「近くのゴルフ場を探す」でHTTP 502エラーが出る指摘に対応。地図データ(Overpass)のサーバーが混んでいるときの一時的なエラーのため、予備のサーバー2つへ自動で切り替えて再試行するようにした。ホール地図の取り込みも同様。",check:"CHECKED5"},
  {no:"引継ぎ",ver:"",date:"2026-12-08",text:"次の段階: ②グリーン機能(カップ位置補正・傾きでライン読み)、アメダス天候、Notion転送(後日でよい)、ホール完了後の集計画面。未実装: 写真での距離(⑨)・写真でのカップ位置合わせ(⑦自動)。ゴルフ場のHPからのPar・距離・座標集めは、行くゴルフ場の名前を聞いてから。",check:""}
 ];
 var TR=[
@@ -904,9 +915,10 @@ var TR=[
  {no:"TR-002",date:"2026-12-08",ver:"v0.10",text:"Claudeの公開ページでは、位置情報(GPS)・端末のダウンロード・音声の一部が使えない(仕様)。さらにパソコンのフォルダーから開くfile://でも、Android Chromeは位置情報を許可しない。実機でGPSを使うにはhttpsの別置き場所が必要。",fix:"GPSで使う版は、httpsの置き場所(例: GitHub Pages、Cloudflare Pages)に置く。公開ページ上では「デバッグ→模擬位置」で、GPS以外の全機能を試す。",st:"制約確定"},
  {no:"TR-005",date:"2026-12-08",ver:"v0.10",text:"ゴルフ場の一覧がサンプルコースだけで、実際のゴルフ場を選べなかった(ユーザー指摘)。",fix:"GPS(模擬位置も可)から近い順に10件を探して登録できるようにした(v0.11)。コースのデータが無い場合は、ラウンド中にその場で登録する。",st:"対策済み(実機未確認)"},
  {no:"TR-006",date:"2026-12-08",ver:"v0.12",text:"ラウンド中に、ゴルフ場を選ぶ開始画面へ戻る手段がなかった(ユーザー指摘)。ゴルフ場を変えても、コースの選択肢が切り替わらない不具合もあった。",fix:"「ラウンド中」ボタンで開始画面に戻れるようにし、「ラウンドに戻る」で続けられるようにした(v0.13)。ゴルフ場の選択に合わせて、コースの選択肢を入れ替えるようにした。",st:"対策済み(実機未確認)"},
+ {no:"TR-007",date:"2026-12-08",ver:"v0.13",text:"「近くのゴルフ場を探す」でHTTP 502エラー(ユーザー指摘)。無料の地図データサーバー(Overpass)が混み合うと起きる。",fix:"予備サーバー2つへ自動で切り替えて再試行(v0.14)。それでも失敗したら、1〜2分おいて再度押す。",st:"対策済み(実機未確認)"},
  {no:"TR-004",date:"2026-12-08",ver:"v0.10",text:"作業中、パソコン側のシェルから24フォルダーが開けず、ファイルの読み書きは専用の転送機能で行った。",fix:"フォルダーごと開くのではなく、ファイル単位で取り込み・書き戻しをする。25フォルダーも同様。",st:"回避済み"}
 ];
-var CHECKED_TEXT4="パソコン上の仮想スマホ画面で、ラウンド中に「ラウンド中」を押す→開始画面→「ラウンドに戻る」で同じホールに復帰、新規開始で履歴に保存、ゴルフ場を変えるとコースの選択肢が変わることを確認。";var CHECKED_TEXT3="アイコン画像3枚とmanifestの作成、画像の見た目を確認。実機の「ホーム画面に追加」は未確認。リリーさんの元画像が144pxのため、512pxのアイコンはやや柔らかい。";var CHECKED_TEXT2="パソコン上の仮想スマホ画面で、近くのゴルフ場リスト(通信は模擬の応答)、ホール未登録のその場登録、ラウンド開始までを確認。実機の通信・GPSは未確認。";var CHECKED_TEXT="パソコン上の仮想スマホ画面(幅412)で、模擬位置のラウンドを通して確認(ティー登録→到達登録の飛距離・番手・弾道→距離測定→高低差→パット→ホールアウト→履歴→ZIP/CSV保存、ZIPの中身)。実機のGPS・音声・標高・地図タイル・OSM取込・場所検索は未確認(コードは書いたが動かしていない)。";
+var CHECKED_TEXT5="パソコン上で、1つ目のサーバーが502を返す場合に、2つ目で成功することと、3つとも失敗した場合の案内文を確認。実機の通信は未確認。";var CHECKED_TEXT4="パソコン上の仮想スマホ画面で、ラウンド中に「ラウンド中」を押す→開始画面→「ラウンドに戻る」で同じホールに復帰、新規開始で履歴に保存、ゴルフ場を変えるとコースの選択肢が変わることを確認。";var CHECKED_TEXT3="アイコン画像3枚とmanifestの作成、画像の見た目を確認。実機の「ホーム画面に追加」は未確認。リリーさんの元画像が144pxのため、512pxのアイコンはやや柔らかい。";var CHECKED_TEXT2="パソコン上の仮想スマホ画面で、近くのゴルフ場リスト(通信は模擬の応答)、ホール未登録のその場登録、ラウンド開始までを確認。実機の通信・GPSは未確認。";var CHECKED_TEXT="パソコン上の仮想スマホ画面(幅412)で、模擬位置のラウンドを通して確認(ティー登録→到達登録の飛距離・番手・弾道→距離測定→高低差→パット→ホールアウト→履歴→ZIP/CSV保存、ZIPの中身)。実機のGPS・音声・標高・地図タイル・OSM取込・場所検索は未確認(コードは書いたが動かしていない)。";
 function renderHistory(){
   var el=$("v-hi"),h='<div class="seg"><button data-act="hist" data-k="rd" aria-pressed="'+(UI.hist==="rd")+'">ラウンド</button><button data-act="hist" data-k="ch" aria-pressed="'+(UI.hist==="ch")+'">変更管理</button><button data-act="hist" data-k="tr" aria-pressed="'+(UI.hist==="tr")+'">トラブル</button></div>';
   if(UI.hist==="rd"){
@@ -928,7 +940,7 @@ function renderHistory(){
   }else if(UI.hist==="ch"){
     var all=UI.chSort||CH.concat(USERLOG.ch.map(function(x,i){return{no:"CH-U"+(i+1),ver:x.ver||"",date:x.date,text:x.text,check:""}}));
     h+='<div class="card"><h2>変更管理履歴(引継ぎ兼用)</h2><p class="note">版を上げるたびに追記します。同じ内容を25フォルダーの「03_変更履歴\\変更履歴.md」にも残します。</p>'
-      +all.map(function(c){return'<div class="logi"><b>'+esc(c.no)+'</b> '+esc(c.ver)+' '+esc(c.date)+'<br>'+esc(c.text)+(c.check?'<br><span class="note">確かめたこと: '+esc(c.check==='CHECKED4'?CHECKED_TEXT4:c.check==='CHECKED3'?CHECKED_TEXT3:c.check==='CHECKED2'?CHECKED_TEXT2:CHECKED_TEXT)+'</span>':"")+'</div>'}).join("")
+      +all.map(function(c){return'<div class="logi"><b>'+esc(c.no)+'</b> '+esc(c.ver)+' '+esc(c.date)+'<br>'+esc(c.text)+(c.check?'<br><span class="note">確かめたこと: '+esc(c.check==='CHECKED5'?CHECKED_TEXT5:c.check==='CHECKED4'?CHECKED_TEXT4:c.check==='CHECKED3'?CHECKED_TEXT3:c.check==='CHECKED2'?CHECKED_TEXT2:CHECKED_TEXT)+'</span>':"")+'</div>'}).join("")
       +'<p class="lbl">この端末に追記(任意)</p><input id="addTxt" class="field" placeholder="変更内容"><button class="ghost" data-act="addch">追記</button></div>';
   }else{
     var tr=TR.slice().sort(function(x,y){return x.no<y.no?1:-1}).concat(USERLOG.tr.map(function(x,i){return{no:"TR-U"+(i+1),date:x.date,ver:"",text:x.text,fix:x.fix,st:x.st||"対応中"}}));
